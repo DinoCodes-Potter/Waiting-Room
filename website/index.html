@@ -202,7 +202,7 @@ h2{font-weight:800;font-size:clamp(36px,5.4vw,76px);line-height:.98;letter-spaci
 .cam__ft{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font:12px var(--mono);color:#b9a79c}
 
 /* lights-off room for privacy */
-.night{position:relative;color:#e6f0e3;padding:130px 0;background:linear-gradient(180deg,var(--wall) 0,var(--night) 120px,var(--night) calc(100% - 120px),var(--wall) 100%);transition:background .7s}
+.night{position:relative;color:#e6f0e3;padding:130px 0;background:var(--night);transition:background .7s}
 .night h2{max-width:11em;font-size:clamp(44px,8vw,116px)}
 .night .sub{color:#a9bdb0;max-width:34em}
 .night a{text-decoration:underline;text-underline-offset:.2em}
@@ -651,6 +651,64 @@ footer{padding:0 0 48px;font-size:14px;color:var(--mut)}
 @media(min-width:1360px){.hud{display:block}}
 @media(max-width:700px){.fly{perspective:560px}.dr{width:170px}.dr b{font-size:13px}.dr em{font-size:15px;top:58px}.dr::before{left:20px;right:20px}.po,.bn{display:none}}
 @media(prefers-reduced-motion:reduce){.fly,.hud{display:none!important}}
+
+/* ---------- flat and sharp: fills instead of outlines, no glow ---------- */
+*:not(.selr):not(.mbx):not(.qr):not(.tip),*::before,*::after{text-shadow:none!important}
+.ticket,.clock,.receipt-wrap,.ghost svg,.scene__cur,.mon__g .sw,.seg rect.on,.stat .seg rect.on,.bil .seg rect.on,.hdemo__ban,.ico,.pn,.pn::before{filter:none!important}
+.board,.board2,.cam,.stat,.mon,.hdemo__scr,.hdemo__ban,.win,.pwin,.scene,.cmp__good,.sg,.nc,.note,.toast,.pop,.ico,.pn,.pn::before,.dr,.dr b,.dr i,.dk b,.slot,.led,#px div.hot,.win__top i,.m1 .track i,.m3 .eq i,.mote,.bil .led,.cmp>div,.hud,.fly *{box-shadow:none!important}
+#sun,.sun,.motes{display:none!important}
+.mbar{border-bottom:0}
+.btn{border:0;background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:8px}
+.btn:hover{background:var(--ink);color:var(--wall)}
+.facts__g,.pwin,.scene,.cmp>div,.sg,.mon,.pa{border:0!important}
+.pa{border-block:0!important}
+.facts__g{border-radius:8px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.facts__g div{border:0!important}
+.cmp>div{border-radius:8px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.cmp__good{background:var(--paper)}
+.win__bar,.scene__bar{border-bottom:0}
+.pwin,.scene,.sg,.mon,.cam,.stat,.board,.board2,.hdemo__scr,.win,.nc,.note,.toast{border-radius:8px}
+.hdemo__ban{border-radius:6px}
+.pseg{border:0;gap:3px;padding:3px;background:color-mix(in srgb,var(--paper-ink) 12%,transparent);border-radius:9px}
+.pseg button{border:0!important;border-radius:6px}
+.pwin input[type=text]{border:0;background:color-mix(in srgb,var(--paper-ink) 9%,transparent);border-radius:6px}
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line)}
+.foot{border-top:1px solid var(--line)}
+.qr em{border:0;background:rgba(255,181,46,.16)}
+.pre button{border:0;background:rgba(255,255,255,.12)}
+.hdemo__box{border-radius:4px}
+/* corridor: painted flat, with the small details kept */
+.fly{--pool:rgba(255,248,214,.42);--tube:rgba(255,252,236,1)}
+:root[data-lights="off"] .fly{--pool:rgba(255,200,120,.12);--tube:rgba(255,222,160,.9)}
+.fly__fl{background:
+   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='500'%3E%3Cpath d='M36 300l34-34 34 34M36 340l34-34 34 34' fill='none' stroke='%23f5c400' stroke-opacity='.7' stroke-width='9' stroke-linecap='square'/%3E%3C/svg%3E") 50% calc(var(--z,0)*1px)/140px 500px repeat-y,
+   linear-gradient(90deg,transparent 350px,var(--tape) 350px 359px,transparent 359px 1141px,var(--tape) 1141px 1150px,transparent 1150px),
+   linear-gradient(transparent 0 232px,var(--pool) 232px 268px,transparent 268px) 50% calc(var(--z,0)*1px)/300px 500px repeat-y,
+   linear-gradient(var(--l) 0 2px,transparent 2px) 0 calc(var(--z,0)*1px)/100% 200px,
+   linear-gradient(90deg,var(--l) 0 2px,transparent 2px) 0 0/140px 100%,
+   color-mix(in srgb,var(--wall2) 55%,transparent)}
+.fly__ce{background:
+   linear-gradient(transparent 0 238px,var(--tube) 238px 262px,transparent 262px) 50% calc(var(--z,0)*1px)/300px 500px repeat-y,
+   linear-gradient(transparent 0 120px,color-mix(in srgb,var(--ink) 18%,transparent) 120px 124px,transparent 124px 134px,color-mix(in srgb,var(--ink) 18%,transparent) 134px 138px,transparent 138px) 12% calc(var(--z,0)*1px)/120px 500px repeat-y,
+   linear-gradient(transparent 0 120px,color-mix(in srgb,var(--ink) 18%,transparent) 120px 124px,transparent 124px 134px,color-mix(in srgb,var(--ink) 18%,transparent) 134px 138px,transparent 138px) 88% calc(var(--z,0)*1px)/120px 500px repeat-y,
+   linear-gradient(90deg,var(--l) 0 2px,transparent 2px) 0 0/140px 100%,
+   color-mix(in srgb,var(--wall2) 80%,transparent)}
+.fly__lw,.fly__rw{background:linear-gradient(90deg,var(--l) 0 2px,transparent 2px) calc(var(--wz,0)*1px) 0/400px 100%,linear-gradient(0deg,color-mix(in srgb,var(--ink) 16%,transparent) 0 6%,transparent 6%),linear-gradient(0deg,color-mix(in srgb,var(--ink) 9%,transparent) 0 26%,transparent 26%),linear-gradient(0deg,transparent 0 26%,color-mix(in srgb,var(--ink) 26%,transparent) 26% calc(26% + 4px),transparent calc(26% + 4px) 100%),linear-gradient(180deg,color-mix(in srgb,var(--ink) 14%,transparent) 0 14px,transparent 14px)}
+.dr{border:0;border-radius:6px 6px 0 0;background:
+  linear-gradient(rgba(0,0,0,.22),rgba(0,0,0,.22)) 0 100%/100% 46px no-repeat,
+  linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)) 0 120px/9px 22px no-repeat,
+  linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)) 0 330px/9px 22px no-repeat,
+  linear-gradient(90deg,rgba(0,0,0,.14) 0 6px,transparent 6px calc(100% - 6px),rgba(0,0,0,.14) calc(100% - 6px)),
+  color-mix(in srgb,var(--dc) 70%,var(--paper))}
+.dr::before{border:0;border-radius:2px;background:
+  linear-gradient(90deg,transparent calc(50% - 2px),color-mix(in srgb,var(--dc) 75%,#000) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),
+  linear-gradient(transparent calc(50% - 2px),color-mix(in srgb,var(--dc) 75%,#000) calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),
+  linear-gradient(135deg,#fffbea,#ece0bd)}
+.po,.dk{border:0}
+.dk{background:color-mix(in srgb,var(--blue) 45%,var(--paper))}
+.dk::before{border:0;background:linear-gradient(135deg,#fffbea,#ece0bd)}
+.dk::after{border-top:0}
 </style>
 </head>
 <body>
