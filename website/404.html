@@ -3,32 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Not found | Waiting Room</title>
+<title>Page not found | Waiting Room</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>
-:root{color-scheme:light dark;--wall:#d9e6d6;--ink:#12201a;--paper:#fbf5e3;--led:#ff4a36}
-@media(prefers-color-scheme:dark){:root{--wall:#0f1914;--ink:#eaf3e6}}
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:var(--wall);color:var(--ink);font:18px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif}
-main{max-width:520px;text-align:center}
-.board{display:inline-block;padding:18px 30px 10px;border-radius:20px;background:#1a0f0d;border:5px solid #3a2823;box-shadow:0 24px 36px -22px rgba(0,0,0,.6)}
-.board small{display:block;color:#ffb52e;font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.2em}
-.board b{display:block;color:var(--led);font:700 84px/1.1 ui-monospace,Menlo,monospace;letter-spacing:-.04em;text-shadow:0 0 22px rgba(255,74,54,.6);animation:blink 1.4s steps(1) infinite}
-@keyframes blink{50%{opacity:.55}}
-h1{margin:28px 0 8px;font-size:40px;letter-spacing:-.04em;line-height:1}
-p{margin:0 0 26px;opacity:.8}
-a{display:inline-block;padding:14px 26px;border-radius:14px;background:var(--paper);color:#12201a;font-weight:700;text-decoration:none;box-shadow:0 14px 22px -14px rgba(0,0,0,.5)}
-a:focus-visible{outline:3px solid #1f5fbf;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){.board b{animation:none}}
+:root{color-scheme:light dark;--bg:#fff;--ink:#101114;--mut:#566074}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1015;--ink:#f3f5f9;--mut:#a0a8ba}}
+*{box-sizing:border-box;margin:0}
+body{min-height:100svh;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--ink);font:18px/1.6 "SF Pro Display",-apple-system,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:620px}
+.digits{display:flex;gap:12px}
+.digits i{display:block;width:clamp(64px,16vw,110px);height:clamp(64px,16vw,110px);border-radius:24px;font-weight:800;font-size:clamp(34px,9vw,60px);line-height:1;display:grid;place-items:center;color:#fff;font-style:normal;letter-spacing:-.04em}
+.digits i:nth-child(1){background:#ff4b4b}.digits i:nth-child(2){background:#3d5afe;border-radius:50%}.digits i:nth-child(3){background:#18b868}
+h1{margin:32px 0 10px;font-size:clamp(34px,6vw,56px);letter-spacing:-.04em;line-height:1.05}
+p{color:var(--mut);margin-bottom:28px}
+a{display:inline-flex;align-items:center;height:50px;padding:0 24px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid #3d5afe;outline-offset:3px}
 </style>
 </head>
 <body>
 <main>
-  <div class="board" aria-hidden="true"><small>NOW SERVING</small><b>404</b></div>
-  <h1>That window doesn't exist.</h1>
-  <p>The page you wanted isn't here. Take a seat and head back to the lobby.</p>
-  <a href="./">Back to the lobby</a>
+  <div class="digits" aria-hidden="true"><i>4</i><i>0</i><i>4</i></div>
+  <h1>That page is not here.</h1>
+  <p>The link may be old, or the address may have a typo. The home page has everything.</p>
+  <a href="./">Back to Waiting Room</a>
 </main>
+<script src="anime.min.js"></script>
+<script>
+(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches||!window.anime)return;
+var a=anime;a.animate('.digits i',{y:[-60,0],rotate:[-12,0],duration:900,delay:a.stagger(110),ease:a.createSpring({stiffness:150,damping:9})});
+document.querySelectorAll('.digits i').forEach(function(el){el.style.cursor='pointer';el.addEventListener('pointerenter',function(){a.animate(el,{rotate:[0,360],duration:700,ease:'outExpo'})})})})();
+</script>
 </body>
 </html>

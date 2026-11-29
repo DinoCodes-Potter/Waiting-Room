@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Website
+- Rebuilt with anime.js 4.5 (bundled, MIT, no external requests). The hero is a playable desktop: drag the watch box over a build log, pick a mode and get a notification. New interactive sections for the four modes, windows and Desktops, the privacy pipeline and installation.
+
 ## [0.2.2] - 2026-11
 
 ### Added
