@@ -323,7 +323,8 @@ details.v code{display:block;margin-top:8px;font:12px/1.5 var(--mono);word-break
 .stagebg{perspective:1400px}
 .final .hgs{width:clamp(110px,16vw,200px)}
 @media(max-width:700px){.final .wrap{grid-template-columns:1fr}.final .hgs{display:none}}
-.ft{position:relative;overflow:hidden;margin-top:0;border-radius:clamp(28px,4vw,48px) clamp(28px,4vw,48px) 0 0;padding:44px 0 0;color:#16171a;font-size:14px;background:linear-gradient(100deg,#ff9d8f,#ffbf80,#ffe28a,#8ee3bb,#79d3f6,#96a3ff,#c79bff,#ff9d8f);background-size:200% 100%}
+.ft{position:relative;overflow:hidden;margin-top:0;border-radius:clamp(28px,4vw,48px) clamp(28px,4vw,48px) 0 0;padding:44px 0 0;color:#fff;font-size:14px;background:linear-gradient(100deg,#7b5cf0,#5a6cf2 35%,#3f9bee 65%,#5a6cf2 85%,#7b5cf0);background-size:200% 100%}
+.ft .fh rect{fill:#fff}.ft .fh path{stroke:#7b5cf0}
 .ft .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;position:relative;z-index:1}
 .ft .sp{flex:1}
 .ft a{text-decoration:none;font-weight:600}.ft a:hover{text-decoration:underline}
@@ -722,7 +723,7 @@ $('.ticker').addEventListener('pointerenter',function(){an.pause();bn.pause()});
 function floatWall(w){if(RM)return;$$('i',w).forEach(function(e,k){animate(e,{y:[0,k%2?14:-14],x:[0,k%2?-10:10],rotate:[0,k%2?-12:12],duration:3600+k*700,alternate:true,loop:true,ease:'inOutSine'})})}
 $$('.wall').forEach(floatWall);
 if(!RM){var lbs=$$('.stagebg .lb');utils.set(lbs,{skewX:-18});lbs.forEach(function(l,k){animate(l,{x:[0,k%2?-60:60],duration:7000+k*1800,alternate:true,loop:true,ease:'inOutSine'})});
- animate('.ft',{backgroundPosition:['0% 0%','100% 0%'],duration:14000,ease:'linear',loop:true})}
+ animate('.ft',{backgroundPosition:['0% 0%','100% 0%'],duration:9000,ease:'inOutSine',alternate:true,loop:true})}
 
 /* ===== the Mac: a guided, playable demo ===== */
 (function(){
@@ -1012,7 +1013,7 @@ function build(){var rect=cv.getBoundingClientRect();W=rect.width;H=rect.height;
  pushR=Math.max(70,W*.07);built=true;if(RM)draw()}
 function draw(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
  for(var i=0;i<P.length;i++){var p=P[i],dx=p.x-p.hx,dy=p.y-p.hy,dd=Math.min(1,Math.hypot(dx,dy)/60);
-  ctx.fillStyle=dd>.02?'rgb('+Math.round(255-dd*233)+','+Math.round(255-dd*232)+','+Math.round(255-dd*229)+')':'rgba(255,255,255,.95)';
+  ctx.fillStyle='rgba(255,255,255,'+(.88+dd*.12)+')';
   ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1+dd*.5),0,6.2832);ctx.fill()}}
 function step(){for(var i=0;i<P.length;i++){var p=P[i],dx=p.x-mx,dy=p.y-my,d2=dx*dx+dy*dy;
   if(d2<pushR*pushR){var d=Math.sqrt(d2)||1,f=(1-d/pushR);p.vx+=dx/d*f*7;p.vy+=dy/d*f*7}
