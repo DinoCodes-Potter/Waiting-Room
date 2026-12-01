@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Website
 - Rebuilt with anime.js 4.5 (bundled, MIT, no external requests). The hero is a guided Mac: open the menu, choose Watch a region, drag around a build, pick a mode and get the alert, or press Show me to watch it play itself
+- Calmer look: soft off-white page, a centered headline over a large Mac on a colorful field, pill buttons, and a bright gradient footer. The header, progress bar and logo take the color of the section you are in
 - Scroll-drawn timeline with animated scenes, a live scanning chart for the four modes, a Desktops demo with a scripted run, a privacy pipeline that shows each step, a marquee, sand hourglasses, magnetic buttons and a confetti burst on download
 
 ## [0.2.2] - 2026-11
