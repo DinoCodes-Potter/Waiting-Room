@@ -5,7 +5,8 @@ All notable changes to this project are documented here. The format follows [Kee
 ## Unreleased
 
 ### Website
-- Rebuilt with anime.js 4.5 (bundled, MIT, no external requests). The hero is a playable desktop: drag the watch box over a build log, pick a mode and get a notification. New interactive sections for the four modes, windows and Desktops, the privacy pipeline and installation.
+- Rebuilt with anime.js 4.5 (bundled, MIT, no external requests). The hero is a guided Mac: open the menu, choose Watch a region, drag around a build, pick a mode and get the alert, or press Show me to watch it play itself
+- Scroll-drawn timeline with animated scenes, a live scanning chart for the four modes, a Desktops demo with a scripted run, a privacy pipeline that shows each step, a marquee, sand hourglasses, magnetic buttons and a confetti burst on download
 
 ## [0.2.2] - 2026-11
 
