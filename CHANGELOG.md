@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+## [0.2.5] - 2026-12
+
 ### Added
 - Choose how often Waiting Room looks at the screen, from 0.1s to 10s (1s by default). Lower values catch changes sooner and use more battery and processing power
 - A settle time of 0 means Instant: the alert fires the moment the region stops changing
