@@ -33,7 +33,7 @@ struct WelcomeView: View {
                 }
             }
             step(number: 2, title: "Click the hourglass in the menu bar",
-                 detail: "That opens the menu. Pick Watch a region, or press Control Option W from any app.") {
+                 detail: "That opens the menu. Pick Watch a region, or press \(manager.shortcut.display) from any app.") {
                 Image(systemName: "hourglass.bottomhalf.filled")
                     .padding(.horizontal, 10).padding(.vertical, 4)
                     .background(.quaternary, in: Capsule())

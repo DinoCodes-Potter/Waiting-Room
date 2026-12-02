@@ -31,7 +31,7 @@ Drag a box around anything slow, such as a build log, a progress bar, a file tra
 ## Features
 
 - **Keeps watching when another window covers it.** Waiting Room captures the window under your selection, not the screen, so you can cover it, move it, minimize it, switch to another Desktop or work in other apps. If you move the window, the watched region moves with it.
-- **Watch any region.** Select a rectangle on any connected display, from the menu or with **Control-Option-W** in any app.
+- **Watch any region.** Select a rectangle on any connected display, from the menu or with a shortcut in any app (**Control-Option-W** by default, and you can record your own in the menu).
 - **Watch several things at once.** Every watch runs independently, with its own name, mode and sensitivity.
 - **Four alert modes.**
   - *Stops*: alert when the region has been still for a set time (2 to 60 seconds).

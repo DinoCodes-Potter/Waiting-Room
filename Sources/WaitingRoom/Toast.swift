@@ -27,20 +27,13 @@ struct ToastView: View {
     let message: String
     let seconds: Double
 
-    @State private var shown = false
     @State private var remaining: CGFloat = 1
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: kind.symbol)
-                .font(.title)
-                .foregroundStyle(kind.tint)
-                .symbolEffect(.bounce, value: shown)
-                .scaleEffect(shown ? 1 : 0.3)
-                .animation(.spring(response: 0.5, dampingFraction: 0.55), value: shown)
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.callout.weight(.semibold))
-                Text(message).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(title).font(.headline)
+                Text(message).font(.callout).foregroundStyle(.secondary).lineLimit(3)
             }
             Spacer(minLength: 0)
         }
@@ -48,7 +41,7 @@ struct ToastView: View {
         .padding(.top, 12)
         .padding(.bottom, 15)
         .frame(width: 380, alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(alignment: .bottomLeading) {
             // The bar shows how long the toast has left.
             Capsule()
@@ -60,7 +53,6 @@ struct ToastView: View {
         }
         .padding(10)
         .onAppear {
-            shown = true
             withAnimation(.linear(duration: seconds)) { remaining = 0 }
         }
     }

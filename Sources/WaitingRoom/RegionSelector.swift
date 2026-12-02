@@ -47,10 +47,14 @@ final class SelectionView: NSView {
         bounds.fill()
 
         if let r = selection {
+            let radius = min(10, r.width / 2, r.height / 2)
+            let path = NSBezierPath(roundedRect: r, xRadius: radius, yRadius: radius)
+            NSGraphicsContext.saveGraphicsState()
+            NSGraphicsContext.current?.compositingOperation = .copy
             NSColor.clear.setFill()
-            r.fill(using: .copy)
+            path.fill()
+            NSGraphicsContext.restoreGraphicsState()
             NSColor.systemBlue.setStroke()
-            let path = NSBezierPath(rect: r)
             path.lineWidth = 2
             path.stroke()
 

@@ -44,7 +44,7 @@ struct MenuView: View {
                 HStack {
                     Label("Watch a region…", systemImage: "viewfinder")
                     Spacer()
-                    Text("⌃⌥W").font(.caption.monospaced()).opacity(0.7)
+                    Text(manager.shortcut.display).font(.caption.monospaced()).opacity(0.7)
                 }
             }
             .buttonStyle(.borderedProminent)
@@ -84,6 +84,8 @@ struct MenuView: View {
 
             Divider()
             VStack(alignment: .leading, spacing: 6) {
+                CheckRateRow()
+                ShortcutRow()
                 Toggle("Chime when done", isOn: $manager.soundOn)
                 Toggle("Show frames on screen", isOn: $manager.showFrames)
                 if manager.canLaunchAtLogin {
@@ -187,8 +189,8 @@ struct ActivityLine: View {
             }
         }
         .frame(height: 28)
-        .background(Color.black.opacity(0.06), in: RoundedRectangle(cornerRadius: 5))
-        .clipShape(RoundedRectangle(cornerRadius: 5))
+        .background(Color.black.opacity(0.06), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
     }
 }
 
@@ -227,7 +229,7 @@ struct WatchCard: View {
         case .stops:
             if watch.state == .armed { return "Waiting for activity to begin…" }
             let running = watch.duration.map { " · \(Watch.format($0)) in" } ?? ""
-            return watch.changing ? "Changing now\(running)" : "Quiet. Alerting after \(Int(watch.settle))s of stillness"
+            return watch.changing ? "Changing now\(running)" : (watch.settle < 1 ? "Quiet. Alerting the moment it stops" : "Quiet. Alerting after \(Int(watch.settle))s of stillness")
         case .starts:
             return "Waiting for something to change…"
         case .every:
@@ -287,7 +289,7 @@ struct WatchCard: View {
                 Image(nsImage: img)
                     .resizable().scaledToFit()
                     .frame(maxHeight: 70)
-                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                     .frame(maxWidth: .infinity)
                     .opacity(watch.unreadable ? 0.35 : 1)
                     .overlay {
@@ -319,7 +321,7 @@ struct WatchCard: View {
             }
 
             if watch.mode == .stops {
-                Stepper("Settle time: \(Int(watch.settle))s", value: $watch.settle, in: 2...60, step: 1)
+                Stepper(watch.settle < 1 ? "Settle time: Instant" : "Settle time: \(Int(watch.settle))s", value: $watch.settle, in: 0...60, step: 1)
                     .font(.caption)
                 HStack(spacing: 6) {
                     ForEach(Preset.allCases) { preset in
@@ -345,14 +347,100 @@ struct WatchCard: View {
             }
         }
         .padding(10)
-        .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
+        .background(Color.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(watch.state == .finished ? Color.green.opacity(0.8) : .clear, lineWidth: 2)
         )
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: watch.state)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: watch.mode)
         .animation(.easeInOut(duration: 0.2), value: watch.followWindow)
         .animation(.easeInOut(duration: 0.2), value: watch.hidden)
+    }
+}
+
+/// How often the app looks at the screen.
+struct CheckRateRow: View {
+    @EnvironmentObject var manager: WatchManager
+
+    private var label: String {
+        let v = manager.checkInterval
+        if v <= 0.1 { return "Instant (0.1s)" }
+        return v == v.rounded() ? "\(Int(v))s" : String(format: "%.1fs", v)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Text("Check every")
+                Spacer()
+                Text(label).monospacedDigit().foregroundStyle(.secondary)
+                if manager.checkInterval != 1 {
+                    Button("Reset") { manager.checkInterval = 1 }
+                        .buttonStyle(.borderless)
+                }
+            }
+            Slider(value: $manager.checkInterval, in: 0.1...10, step: 0.1)
+            Text("Faster checks catch changes sooner but use more battery and processing power. The default is 1s.")
+                .font(.caption2).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+/// Lets the user pick the key combination that starts a selection.
+struct ShortcutRow: View {
+    @EnvironmentObject var manager: WatchManager
+    @State private var recording = false
+    @State private var monitor: Any?
+    @State private var note: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack {
+                Text("Shortcut to draw a region")
+                Spacer()
+                if manager.shortcut != .standard && !recording {
+                    Button("Reset") { _ = manager.setShortcut(.standard); note = nil }
+                        .buttonStyle(.borderless)
+                }
+                Button(recording ? "Press a shortcut..." : manager.shortcut.display) {
+                    recording ? stop() : start()
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
+            }
+            if let note {
+                Text(note).font(.caption2).foregroundStyle(.secondary)
+            } else if recording {
+                Text("Hold Control, Option or Command and press a key. Esc cancels.")
+                    .font(.caption2).foregroundStyle(.secondary)
+            }
+        }
+        .onDisappear { stop() }
+    }
+
+    private func start() {
+        recording = true
+        note = nil
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            if event.keyCode == 53 { stop(); return nil }
+            let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+            guard flags.contains(.control) || flags.contains(.option) || flags.contains(.command) else {
+                note = "Include Control, Option or Command so it doesn't clash with typing."
+                return nil
+            }
+            if manager.setShortcut(Shortcut(event: event)) {
+                stop()
+            } else {
+                note = "That shortcut is taken by something else. Try another."
+            }
+            return nil
+        }
+    }
+
+    private func stop() {
+        recording = false
+        if let m = monitor { NSEvent.removeMonitor(m); monitor = nil }
     }
 }

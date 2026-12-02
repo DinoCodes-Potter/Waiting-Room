@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Added
+- Choose how often Waiting Room looks at the screen, from 0.1s to 10s (1s by default). Lower values catch changes sooner and use more battery and processing power
+- A settle time of 0 means Instant: the alert fires the moment the region stops changing
+- Record your own keyboard shortcut for drawing a region, with a reset to Control-Option-W
+
+### Changed
+- The alert now says Task Finished with what the screen shows, without emoji or icons
+- Rounder corners on the region selection, cards, previews and alert
+- Previews in the menu refresh at most about once a second, so fast checking does not make the menu stutter
+
 ## [0.2.4] - 2026-12
 
 ### Added

@@ -128,6 +128,7 @@ final class Watch: ObservableObject, Identifiable {
     private var lastChange = Date()
     private var lastFire = Date.distantPast
     private var lastWasContent = false
+    private var lastPreview = Date.distantPast
     private var blankStreak = 0
     private let everyCooldown: TimeInterval = 3
 
@@ -164,9 +165,18 @@ final class Watch: ObservableObject, Identifiable {
         return (max(8, Int(w * s)), max(8, Int(h * s)))
     }
 
+    /// How often the app looks, in seconds. Set in the menu.
+    static var checkInterval: TimeInterval = 1
+
     var pollInterval: TimeInterval {
-        let base: TimeInterval = ((mode == .stops && state == .armed) || mode == .text) ? 2 : 1
-        return ProcessInfo.processInfo.isLowPowerModeEnabled ? base * 2 : base
+        let base = Watch.checkInterval
+        var interval = base
+        if mode == .text {
+            interval = max(base * 2, 1)   // reading text is the expensive part
+        } else if mode == .stops, state == .armed, base >= 1 {
+            interval = base * 2
+        }
+        return ProcessInfo.processInfo.isLowPowerModeEnabled ? max(interval * 2, 1) : interval
     }
 
     /// How long the thing you were waiting for took: for "Stops", from the first activity to
@@ -256,7 +266,9 @@ final class Watch: ObservableObject, Identifiable {
         if unreadable { unreadable = false }
 
         ticks += 1
-        if ticks % 3 == 1 {
+        let stamp = Date()
+        if stamp.timeIntervalSince(lastPreview) >= 0.8 {
+            lastPreview = stamp
             preview = NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
         }
 

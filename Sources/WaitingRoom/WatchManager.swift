@@ -21,6 +21,19 @@ final class WatchManager: ObservableObject {
     @Published var userPaused = false
     @Published var launchAtLogin = false
 
+    /// Seconds between looks at the screen. Lower is faster and uses more power.
+    @Published var checkInterval: Double {
+        didSet {
+            let v = min(10, max(0.1, (checkInterval * 10).rounded() / 10))
+            if v != checkInterval { checkInterval = v; return }
+            UserDefaults.standard.set(v, forKey: "checkInterval")
+            Watch.checkInterval = v
+            restartTimer()
+        }
+    }
+
+    @Published var shortcut: Shortcut
+
     @Published var soundOn: Bool {
         didSet { UserDefaults.standard.set(soundOn, forKey: "soundOn") }
     }
@@ -46,6 +59,7 @@ final class WatchManager: ObservableObject {
     private var paused = false
     private var probedAccess = false
     private var probing = false
+    private var lastHousekeeping = Date.distantPast
     private var lastProbe = Date.distantPast
 
     var canLaunchAtLogin: Bool { Bundle.main.bundleIdentifier != nil }
@@ -62,6 +76,11 @@ final class WatchManager: ObservableObject {
     init() {
         soundOn = UserDefaults.standard.object(forKey: "soundOn") as? Bool ?? true
         showFrames = UserDefaults.standard.object(forKey: "showFrames") as? Bool ?? true
+        let savedRate = UserDefaults.standard.object(forKey: "checkInterval") as? Double ?? 1
+        let rate = min(10, max(0.1, savedRate))
+        checkInterval = rate
+        Watch.checkInterval = rate
+        shortcut = Shortcut.load()
 
         if Bundle.main.bundleIdentifier != nil {
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
@@ -79,11 +98,7 @@ final class WatchManager: ObservableObject {
             }
         }
 
-        let t = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
-            self?.tick()
-        }
-        t.tolerance = 0.25
-        timer = t
+        restartTimer()
 
         iconTimer = Timer.scheduledTimer(withTimeInterval: 0.7, repeats: true) { [weak self] _ in
             guard let self, self.activeCount > 0, !self.userPaused else { return }
@@ -91,8 +106,8 @@ final class WatchManager: ObservableObject {
         }
         iconTimer?.tolerance = 0.2
 
-        // Control-Option-W starts a selection from anywhere.
-        hotKey = HotKey(keyCode: UInt32(kVK_ANSI_W), modifiers: UInt32(controlKey | optionKey)) { [weak self] in
+        // The shortcut starts a selection from anywhere.
+        hotKey = HotKey(shortcut: shortcut) { [weak self] in
             self?.addWatchBySelecting()
         }
 
@@ -103,6 +118,29 @@ final class WatchManager: ObservableObject {
                 WelcomeWindow.shared.show(manager: self)
             }
         }
+    }
+
+    /// The loop wakes twice per check, but never less than every second's worth of housekeeping.
+    private func restartTimer() {
+        timer?.invalidate()
+        let every = min(1.0, max(0.05, checkInterval / 2))
+        let t = Timer.scheduledTimer(withTimeInterval: every, repeats: true) { [weak self] _ in
+            self?.tick()
+        }
+        t.tolerance = every * 0.1
+        timer = t
+    }
+
+    /// Changes the global shortcut. Returns false when macOS won't allow that combination.
+    func setShortcut(_ new: Shortcut) -> Bool {
+        guard let hotKey else { return false }
+        if hotKey.register(new) {
+            shortcut = new
+            new.save()
+            return true
+        }
+        hotKey.register(shortcut)
+        return false
     }
 
     func setLaunchAtLogin(_ on: Bool) {
@@ -253,13 +291,16 @@ final class WatchManager: ObservableObject {
     // MARK: - Capture loop
 
     private func tick() {
-        refreshPermission()
-        let active = watches.filter { $0.state == .active }.count
-        if active != activeCount { activeCount = active }
-        refreshLiveRects()
+        let now = Date()
+        if now.timeIntervalSince(lastHousekeeping) >= 0.9 {
+            lastHousekeeping = now
+            refreshPermission()
+            let active = watches.filter { $0.state == .active }.count
+            if active != activeCount { activeCount = active }
+            refreshLiveRects()
+        }
 
         guard !paused, !userPaused, !busy else { return }
-        let now = Date()
         let due = watches.filter { $0.state != .finished && now >= $0.nextDue }
         guard !due.isEmpty else { return }
         busy = true
@@ -295,7 +336,7 @@ final class WatchManager: ObservableObject {
                         fired = w.ingestText(found)
                         if fired { lines = found }
                     }
-                    w.nextDue = Date().addingTimeInterval(w.pollInterval - 0.2)
+                    w.nextDue = Date().addingTimeInterval(w.pollInterval * 0.85)
                     if fired {
                         w.finishedAt = Date()
                         await self.complete(w, content: content, lines: lines)
@@ -375,16 +416,14 @@ final class WatchManager: ObservableObject {
         log.insert(LogEntry(date: Date(), name: w.name, summary: summary), at: 0)
         if log.count > 8 { log.removeLast() }
 
-        let took = w.duration.map { " after \(Watch.format($0))" } ?? ""
         let title: String
         let kind: ToastKind
         switch w.mode {
-        case .stops: title = "\(w.name): done\(took)"; kind = .success
-        case .starts: title = "\(w.name): something changed\(took)"; kind = .change
-        case .every: title = "\(w.name): screen changed"; kind = .change
-        case .text: title = "\(w.name): found it\(took)"; kind = .success
+        case .stops, .text: title = "Task Finished"; kind = .success
+        case .starts: title = "Change Detected"; kind = .change
+        case .every: title = "Screen Changed"; kind = .change
         }
-        let finalKind: ToastKind = summary.contains("⚠️") ? .error : kind
+        let finalKind: ToastKind = summary.contains("Possible error") ? .error : kind
 
         if soundOn { NSSound(named: NSSound.Name("Glass"))?.play() }
         Toast.shared.show(kind: finalKind, title: title, message: summary, screenFrame: w.screenFrame)
@@ -393,6 +432,7 @@ final class WatchManager: ObservableObject {
         guard Bundle.main.bundleIdentifier != nil else { return }
         let note = UNMutableNotificationContent()
         note.title = title
+        note.subtitle = w.name
         note.body = summary
         let request = UNNotificationRequest(identifier: UUID().uuidString, content: note, trigger: nil)
         try? await UNUserNotificationCenter.current().add(request)

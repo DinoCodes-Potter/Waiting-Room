@@ -14,6 +14,7 @@ enum Analysis {
             .filter { $0.count > 2 }
     }
 
+    /// What the screen says, as plain text: the last lines it shows, plus a short verdict.
     static func summarize(_ lines: [String], mode: TriggerMode, phrase: String = "") -> String {
         let text = lines.joined(separator: " ").lowercased()
         let failWords = ["error", "failed", "failure", "exception", "fatal", "traceback", "could not", "cannot"]
@@ -21,21 +22,23 @@ enum Analysis {
 
         var verdict = ""
         if failWords.contains(where: { text.contains($0) }) {
-            verdict = "⚠️ Looks like an error."
+            verdict = "Possible error."
         } else if okWords.contains(where: { text.contains($0) }) {
-            verdict = "✅ Looks successful."
+            verdict = "Looks successful."
         }
 
-        var tail = lines.suffix(2).joined(separator: " · ")
-        if tail.count > 140 { tail = String(tail.prefix(140)) + "…" }
+        var tail = lines.suffix(2).joined(separator: " / ")
+        if tail.count > 140 { tail = String(tail.prefix(140)) + "..." }
 
-        let head: String
-        switch mode {
-        case .stops: head = "Stopped changing."
-        case .starts: head = "Something started changing."
-        case .every: head = "The screen changed."
-        case .text: head = "Found “\(phrase)”."
+        if mode == .text, !phrase.isEmpty, tail.isEmpty { tail = "Found \"\(phrase)\"." }
+        if tail.isEmpty {
+            switch mode {
+            case .stops: tail = "The region stopped changing."
+            case .starts: tail = "Something started changing."
+            case .every: tail = "The screen changed."
+            case .text: tail = "Found the text."
+            }
         }
-        return [head, verdict, tail].filter { !$0.isEmpty }.joined(separator: " ")
+        return [tail, verdict].filter { !$0.isEmpty }.joined(separator: " ")
     }
 }
