@@ -54,8 +54,8 @@ section .wrap{position:relative;z-index:1}
 section:not(.hero):not(.ticker):not(.final)::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background-image:linear-gradient(var(--gl) 1px,transparent 1px),linear-gradient(90deg,var(--gl) 1px,transparent 1px);background-size:56px 56px;background-position:center top;-webkit-mask-image:linear-gradient(90deg,#000,transparent 28%,transparent 72%,#000);mask-image:linear-gradient(90deg,#000,transparent 28%,transparent 72%,#000)}
 .deco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;border-radius:inherit}
 .dp{position:absolute;inset:-90px 0}
-.deco i{position:absolute;display:block;--dc:color-mix(in srgb,var(--col) 30%,transparent)}
-:root[data-theme="dark"] .deco i{--dc:color-mix(in srgb,var(--col) 46%,transparent)}
+.deco i{position:absolute;display:block;--dc:color-mix(in srgb,var(--col) 42%,transparent)}
+:root[data-theme="dark"] .deco i{--dc:color-mix(in srgb,var(--col) 34%,transparent)}
 .deco .r{border:3px solid var(--dc);border-radius:50%}
 .deco .c{background:var(--dc);border-radius:50%}
 .deco .sq{background:var(--dc);border-radius:24%}
@@ -860,7 +860,7 @@ reset();
 var CUR='M0 0v18l4.6-4.3 3.2 7.2 3-1.4-3.2-7 6.4-.3z';
 var arts=$$('.art'),tls=[];
 /* scene one: drag a box */
-(function(){var r=$('#a1r'),l=$('#a1l'),c=$('#a1c');r.style.cssText='transform-box:fill-box;transform-origin:0 0;transform:scale(0)';r.setAttribute('width',190);r.setAttribute('height',76);r.setAttribute('vector-effect','non-scaling-stroke');utils.set(c,{x:250,y:170});
+(function(){var r=$('#a1r'),l=$('#a1l'),c=$('#a1c');r.style.cssText='transform-box:fill-box;transform-origin:0 0';utils.set(r,{scaleX:0,scaleY:0});r.setAttribute('width',190);r.setAttribute('height',76);r.setAttribute('vector-effect','non-scaling-stroke');utils.set(c,{x:250,y:170});
  var tl=createTimeline({loop:true,loopDelay:600,autoplay:false,defaults:{ease:'inOutCubic'}});
  tl.add(c,{x:[250,38],y:[170,64],duration:900},0).add(c,{x:[38,228],y:[64,140],duration:1000},1000).add(r,{scaleX:[0,1],scaleY:[0,1],duration:1000},1000)
   .add(l,{opacity:[0,1],duration:300},2100).add(l,{opacity:[1,0],duration:300},3500).add(r,{scaleX:[1,0],scaleY:[1,0],duration:350},3500).add(c,{x:[228,250],y:[140,170],duration:500},3500);tls.push(tl)})();
@@ -1003,7 +1003,7 @@ watchView($('#fnd'),function(){tl.play()},function(){tl.pause()},.3)
 /* faq */
 (function(){$$('.q').forEach(function(q){var b=q.querySelector('button'),p=q.querySelector('div');b.onclick=function(){var open=b.getAttribute('aria-expanded')==='true';
  b.setAttribute('aria-expanded',String(!open));
- if(open)A(p,{height:0,duration:420,ease:'inOutQuad'});else A(p,{height:p.scrollHeight,duration:520,ease:'outExpo',onComplete:function(){p.style.height='auto'}})}});
+ p.style.height=p.offsetHeight+'px';if(open)A(p,{height:[p.offsetHeight,0],duration:460,ease:'inOutCubic',onUpdate:function(){window.__par&&window.__par()}});else A(p,{height:[0,p.scrollHeight],duration:520,ease:'outExpo',onUpdate:function(){window.__par&&window.__par()},onComplete:function(){p.style.height='auto'}})}});
  if(!RM)watchView($('#qs'),function(){var qs=$$('.q');if(qs[0]._d)return;qs[0]._d=1;animate(qs,{x:[-24,0],duration:700,delay:stagger(60),ease:'outExpo'})},null,.3)})();
 
 
@@ -1063,7 +1063,7 @@ Object.keys(CFG).forEach(function(sel){var sec=$(sel);if(!sec)return;var d=docum
  CFG[sel].forEach(function(it){var i=document.createElement('i');i.className=it[0];i._b=it[3]||0;i.style.cssText=it[1]+';'+it[2];if(!RM&&i._b)i.style.transform='rotate('+i._b+'deg)';p.appendChild(i)});d.appendChild(p);sec.insertBefore(d,sec.firstChild);decos.push([sec,p]);
  if(!RM)$$('i',p).forEach(function(e,k){animate(e,{y:[0,k%2?-18:18],rotate:[e._b,e._b+(k%2?-20:20)],duration:5000+k*900,alternate:true,loop:true,ease:'inOutSine'})})});
 function par(){decos.forEach(function(d){var r=d[0].getBoundingClientRect();if(r.bottom<-200||r.top>innerHeight+200)return;utils.set(d[1],{y:(innerHeight/2-(r.top+r.height/2))*.1})})}
-if(!RM){addEventListener('scroll',par,{passive:true});par()}
+window.__par=par;if(!RM){addEventListener('scroll',par,{passive:true});addEventListener('resize',par);par()}
 })();
 
 /* download details and sharing */
