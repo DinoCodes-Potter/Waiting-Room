@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+## [0.2.4] - 2026-12
+
 ### Added
 - A welcome window on first launch says that Waiting Room lives in the menu bar, walks through the three steps and has a button to allow Screen Recording
 
