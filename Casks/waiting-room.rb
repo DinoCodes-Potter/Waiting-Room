@@ -1,6 +1,6 @@
 cask "waiting-room" do
-  version "0.2.3"
-  sha256 "e4be806c92d669b32e1a590c45a4843b4a0610004f1a27c2e85b4f0ee363b04f"
+  version "0.2.4"
+  sha256 "a06c41122e6340223319b2a96d2386618303b40b9e96e4a486937c53522d9d7e"
 
   url "https://github.com/DinoCodes-Potter/Waiting-Room/releases/download/v#{version}/WaitingRoom-#{version}.dmg"
   name "Waiting Room"
