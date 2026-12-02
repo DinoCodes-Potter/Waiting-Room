@@ -44,6 +44,9 @@ final class WatchManager: ObservableObject {
     private var contentStale = true
 
     private var paused = false
+    private var probedAccess = false
+    private var probing = false
+    private var lastProbe = Date.distantPast
 
     var canLaunchAtLogin: Bool { Bundle.main.bundleIdentifier != nil }
 
@@ -92,6 +95,14 @@ final class WatchManager: ObservableObject {
         hotKey = HotKey(keyCode: UInt32(kVK_ANSI_W), modifiers: UInt32(controlKey | optionKey)) { [weak self] in
             self?.addWatchBySelecting()
         }
+
+        if !UserDefaults.standard.bool(forKey: "welcomed") {
+            UserDefaults.standard.set(true, forKey: "welcomed")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+                guard let self else { return }
+                WelcomeWindow.shared.show(manager: self)
+            }
+        }
     }
 
     func setLaunchAtLogin(_ on: Bool) {
@@ -133,7 +144,34 @@ final class WatchManager: ObservableObject {
     }
 
     func requestPermission() {
-        _ = CGRequestScreenCaptureAccess()
+        UserDefaults.standard.set(true, forKey: "askedForAccess")
+        if !CGRequestScreenCaptureAccess(), let url = URL(string:
+            "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture") {
+            // The system prompt only appears once, so after that go straight to the switch.
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    /// CGPreflightScreenCaptureAccess can keep answering "no" until the app is relaunched, even
+    /// after the user has allowed it. Once they have been asked, ask ScreenCaptureKit directly,
+    /// which answers correctly right away.
+    private func refreshPermission() {
+        let ok = CGPreflightScreenCaptureAccess() || probedAccess
+        if ok != permissionOK { permissionOK = ok }
+        guard !ok, !probing, UserDefaults.standard.bool(forKey: "askedForAccess"),
+              Date().timeIntervalSince(lastProbe) > 2 else { return }
+        probing = true
+        lastProbe = Date()
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            defer { self.probing = false }
+            let content = try? await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+            if !(content?.displays.isEmpty ?? true) {
+                self.probedAccess = true
+                self.permissionOK = true
+                self.contentStale = true
+            }
+        }
     }
 
     // MARK: - Finding the window under a selection
@@ -215,8 +253,7 @@ final class WatchManager: ObservableObject {
     // MARK: - Capture loop
 
     private func tick() {
-        let ok = CGPreflightScreenCaptureAccess()
-        if ok != permissionOK { permissionOK = ok }
+        refreshPermission()
         let active = watches.filter { $0.state == .active }.count
         if active != activeCount { activeCount = active }
         refreshLiveRects()
@@ -237,8 +274,9 @@ final class WatchManager: ObservableObject {
                 self.cachedAt = Date()
                 self.contentStale = false
             }
+            if self.cachedContent != nil, !self.probedAccess { self.probedAccess = true; self.permissionOK = true }
             guard let content = self.cachedContent else {
-                for w in due { w.error = "Can't read the screen. Grant Screen Recording access and relaunch." }
+                for w in due { w.error = "Can't read the screen yet. Allow Screen Recording in System Settings." }
                 return
             }
 

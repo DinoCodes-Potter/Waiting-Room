@@ -33,7 +33,7 @@ struct MenuView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Button("Grant Screen Recording access…") { manager.requestPermission() }
                         .buttonStyle(.borderedProminent)
-                    Text("After allowing it in System Settings, quit and reopen Waiting Room.")
+                    Text("Turn it on in System Settings. This updates by itself, no restart needed.")
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
