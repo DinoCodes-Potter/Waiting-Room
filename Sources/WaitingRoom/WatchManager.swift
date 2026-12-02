@@ -86,6 +86,7 @@ final class WatchManager: ObservableObject {
             guard let self, self.activeCount > 0, !self.userPaused else { return }
             self.iconFrame += 1
         }
+        iconTimer?.tolerance = 0.2
 
         // Control-Option-W starts a selection from anywhere.
         hotKey = HotKey(keyCode: UInt32(kVK_ANSI_W), modifiers: UInt32(controlKey | optionKey)) { [weak self] in
