@@ -4,6 +4,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Website
+- Added jagged rift transitions between page blocks that tear open as you scroll past
+
 ## [0.2.5] - 2026-12
 
 ### Added
