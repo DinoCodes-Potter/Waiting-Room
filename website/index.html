@@ -358,11 +358,11 @@ details.v code{display:block;margin-top:8px;font:12px/1.5 var(--mono);word-break
 .fx i{position:absolute;display:block;left:0;top:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
-.rift{position:relative;height:96px;margin:-48px 0;z-index:4;pointer-events:none}
-.rift svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
-.rift polygon{fill:var(--bg)}
-.rift polyline{fill:none;stroke:var(--line);stroke-width:1.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.rift polyline.pe{stroke:#7b5cf0;stroke-opacity:.55;stroke-width:1.6}
+.rift{position:relative;height:0;z-index:4;pointer-events:none}
+.rift svg{position:absolute;left:0;top:0;width:100%;overflow:visible;display:block}
+.rift path{fill:none;stroke-width:2;stroke-linejoin:miter;shape-rendering:crispEdges}
+.rift .e1{stroke:#7b5cf0}.rift .e2{stroke:#4cc3f0}
+.rift rect{shape-rendering:crispEdges}
 </style>
 </head>
 <body>
@@ -1083,39 +1083,45 @@ $('#share').onclick=function(e){var u='https://dinocodes-potter.github.io/Waitin
 })();
 </script>
 <script>
-/* rifts: a jagged tear that opens in the page between blocks as you scroll past */
+/* portal rifts: the next block opens through a crack of pixels as you scroll into it */
 (function(){
-var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,NS='http://www.w3.org/2000/svg',W=1200,H=96,MID=48;
-var rifts=[];
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,NS='http://www.w3.org/2000/svg',COL=28,Q=14,list=[];
 function rnd(seed){var a=seed*9301+49297;return function(){a=(a*9301+49297)%233280;return a/233280}}
+function mk(t,at){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);return e}
 ['how','modes','anywhere','privacy','install','faq','final'].forEach(function(id,k){
  var sec=document.getElementById(id);if(!sec)return;
- var el=document.createElement('div');el.className='rift';el.setAttribute('aria-hidden','true');
- var svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('preserveAspectRatio','none');
- var poly=document.createElementNS(NS,'polygon'),e1=document.createElementNS(NS,'polyline'),e2=document.createElementNS(NS,'polyline');
- e1.setAttribute('class','pe');svg.appendChild(poly);svg.appendChild(e1);svg.appendChild(e2);el.appendChild(svg);
- sec.parentNode.insertBefore(el,sec);
- var r=rnd(k+3),xs=[0],jt=[],jb=[],x=0;
- while(x<W){x+=34+r()*70;xs.push(Math.min(W,x))}
- xs.forEach(function(){jt.push(.35+r()*.9);jb.push(.35+r()*.9)});
- rifts.push({el:el,poly:poly,e1:e1,e2:e2,xs:xs,jt:jt,jb:jb,p:-1})
+ var wrap=document.createElement('div');wrap.className='rift';wrap.setAttribute('aria-hidden','true');
+ var svg=mk('svg',{});var e1=mk('path',{class:'e1'}),e2=mk('path',{class:'e2'});svg.appendChild(e1);svg.appendChild(e2);
+ var bits=[];for(var i=0;i<18;i++){var r=mk('rect',{});svg.appendChild(r);bits.push(r)}
+ wrap.appendChild(svg);sec.parentNode.insertBefore(wrap,sec);
+ var r=rnd(k+5),jit=[],bit=[];for(var i=0;i<80;i++)jit.push(r());for(var j=0;j<18;j++)bit.push({c:Math.floor(r()*40)+2,s:6+Math.floor(r()*3)*4,o:r(),side:r()>.5,col:r()>.55?'#7b5cf0':(r()>.5?'#4cc3f0':'#16171a')});
+ list.push({sec:sec,svg:svg,e1:e1,e2:e2,bits:bits,jit:jit,bit:bit,p:-1,state:''})
 });
-function draw(R,p){
- if(Math.abs(R.p-p)<.004)return;R.p=p;
- var amp=34*p,top=[],bot=[];
- R.xs.forEach(function(x,i){var t=Math.sin(Math.PI*x/W);t=Math.pow(t,.7);
-  top.push(x.toFixed(1)+','+(MID-amp*t*R.jt[i]).toFixed(1));bot.push(x.toFixed(1)+','+(MID+amp*t*R.jb[i]).toFixed(1))});
- R.poly.setAttribute('points',top.join(' ')+' '+bot.slice().reverse().join(' '));
- R.e1.setAttribute('points',top.join(' '));R.e2.setAttribute('points',bot.join(' '));
- var o=p<.03?0:1;R.e1.style.opacity=R.e2.style.opacity=o
-}
-var ticking=false;
-function update(){ticking=false;var vh=innerHeight;
- rifts.forEach(function(R){var b=R.el.getBoundingClientRect();
-  if(b.bottom<-80||b.top>vh+80){return}
-  var d=Math.abs((b.top+b.height/2)-vh*.5)/(vh*.55),p=RM?.7:Math.max(0,1-d);
-  draw(R,p*p*(3-2*p))})}
-function req(){if(!ticking){ticking=true;requestAnimationFrame(update)}}
+function sm(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function update(){
+ var vh=innerHeight,W=document.documentElement.clientWidth;
+ list.forEach(function(R){
+  var top=R.sec.getBoundingClientRect().top,p=RM?1:Math.max(0,Math.min(1,(vh-top)/(vh*.8)));
+  if(p>=1){if(R.state!=='open'){R.sec.style.clipPath='';R.svg.style.display='none';R.state='open';R.p=1}return}
+  if(Math.abs(R.p-p)<.003&&R.state==='crack')return;R.p=p;R.state='crack';R.svg.style.display='block';
+  var H=R.sec.offsetHeight,yc=vh*.5-top,Hmax=vh*.62,n=Math.ceil(W/COL),close=sm((p-.78)/.22),grow=Math.pow(p,1.15);
+  var top_=[],bot_=[],cols=[];
+  for(var i=0;i<n;i++){var x=i*COL,t=Math.pow(Math.sin(Math.PI*(i+.5)/n),.6);t=t+(1-t)*close;
+   var j=R.jit[i%80],hh=grow*Hmax*t*(.7+.6*j*(1-close)+.3*close)*(close?1:1);hh=Math.round(hh/Q)*Q;
+   var yt=Math.max(0,yc-hh),yb=Math.min(H,yc+hh);cols.push([x,yt,yb]);}
+  var pt=[],pb=[];
+  cols.forEach(function(c,i){var x1=Math.min(W,c[0]+COL);pt.push(c[0]+','+c[1],x1+','+c[1]);pb.push(c[0]+','+c[2],x1+','+c[2])});
+  var poly=pt.concat(pb.reverse()).map(function(q){var a=q.split(',');return a[0]+'px '+a[1]+'px'}).join(',');
+  R.sec.style.clipPath='polygon('+poly+')';
+  R.svg.style.height=H+'px';
+  function edge(idx,lim){var d='',pen=false;cols.forEach(function(c){var y=c[idx],x1=Math.min(W,c[0]+COL);
+   if(lim(y)){d+=(pen?'L':'M')+c[0]+' '+y+'L'+x1+' '+y;pen=true}else pen=false});return d}
+  R.e1.setAttribute('d',edge(1,function(y){return y>0}));R.e2.setAttribute('d',edge(2,function(y){return y<H}));
+  var vis=p<.06?0:1,fade=Math.min(1,(1-p)*4)*vis;R.e1.style.opacity=R.e2.style.opacity=fade;
+  R.bits.forEach(function(b,i){var d=R.bit[i],c=cols[Math.min(n-1,Math.max(0,Math.floor(d.c*n/44)))],y=d.side?c[1]-d.s-6-d.o*22:c[2]+6+d.o*22,x=c[0]+d.o*8;
+   b.setAttribute('x',x);b.setAttribute('y',y);b.setAttribute('width',d.s);b.setAttribute('height',d.s);b.setAttribute('fill',d.col);b.style.opacity=(vis?Math.min(1,(1-p)*3)*(.35+.65*d.o):0)})
+ })}
+var tk=false;function req(){if(!tk){tk=true;requestAnimationFrame(function(){tk=false;update()})}}
 addEventListener('scroll',req,{passive:true});addEventListener('resize',req);req();
 })();
 </script>
