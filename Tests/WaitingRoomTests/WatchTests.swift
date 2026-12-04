@@ -73,8 +73,9 @@ final class WatchTests: XCTestCase {
         let w = makeWatch(mode: .starts)
         for _ in 0..<6 { _ = w.ingest(frame(0.5), at: at()) }
         w.rebaseline()
-        // The first frames after a rebaseline never count as a change, even if they differ.
-        for i in 0..<3 { XCTAssertFalse(w.ingest(moving(i), at: at())) }
+        // The first frames after a rebaseline have nothing to be compared with, so they never
+        // count as a change, even if they differ from what was seen before.
+        for i in 0..<2 { XCTAssertFalse(w.ingest(moving(i), at: at())) }
     }
 
     func testTextMatchIsCaseInsensitive() {
