@@ -364,6 +364,18 @@ details.v code{display:block;margin-top:8px;font:12px/1.5 var(--mono);word-break
 .rift .e1,.rift .e2{stroke:#7b5cf0;stroke-width:2}
 .rift .f1,.rift .f2{stroke:#4cc3f0;stroke-width:1}
 .rift rect{shape-rendering:crispEdges}
+
+.liq{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.liq .lb2{position:absolute;inset:0;-webkit-backdrop-filter:invert(1) hue-rotate(180deg) saturate(1.15) brightness(1.2) contrast(1.1);backdrop-filter:invert(1) hue-rotate(180deg) saturate(1.15) brightness(1.2) contrast(1.1);background:linear-gradient(180deg,rgba(104,78,236,.22),rgba(46,28,140,.36));clip-path:polygon(0 100%,100% 100%,100% 100%,0 100%)}
+:root[data-theme="dark"] .liq .lb2{background:linear-gradient(180deg,rgba(196,182,255,.18),rgba(120,100,230,.28))}
+.liq .bub{position:absolute;bottom:-20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);animation:bub linear infinite}
+@keyframes bub{from{transform:translate3d(0,0,0) scale(.7);opacity:0}12%{opacity:1}to{transform:translate3d(var(--dx,0),-110vh,0) scale(1);opacity:.9}}
+.liq svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.liq path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.liq .s1{stroke:rgba(255,255,255,.85);stroke-width:2.4}
+.liq .s2{stroke:rgba(255,255,255,.35);stroke-width:1.4}
+.ft{position:relative;z-index:45}
+@media (prefers-reduced-motion:reduce){.liq .bub{display:none}}
 </style>
 </head>
 <body>
@@ -1138,6 +1150,41 @@ function check(){var vh=innerHeight,go=false;
  if(go)requestAnimationFrame(frame)}
 var tk=false;addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(function(){tk=false;check()})}},{passive:true});
 addEventListener('resize',check);check();
+})();
+</script>
+<script>
+/* liquid: as the page is scrolled, a liquid rises from the bottom of the window and everything below its surface flips (backdrop invert). The surface sloshes with scroll speed. */
+(function(){
+var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var root=document.createElement('div');root.className='liq';root.setAttribute('aria-hidden','true');
+var body=document.createElement('div');body.className='lb2';root.appendChild(body);
+for(var i=0;i<16;i++){var b=document.createElement('i');b.className='bub';var sz=6+Math.random()*14;
+ b.style.cssText='left:'+(Math.random()*100).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+(7+Math.random()*9).toFixed(1)+'s;animation-delay:-'+(Math.random()*14).toFixed(1)+'s;--dx:'+((Math.random()-.5)*60).toFixed(0)+'px';body.appendChild(b)}
+var NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),p1=document.createElementNS(NS,'path'),p2=document.createElementNS(NS,'path');
+p1.setAttribute('class','s1');p2.setAttribute('class','s2');svg.appendChild(p2);svg.appendChild(p1);root.appendChild(svg);
+document.body.appendChild(root);
+var level=0,target=0,slosh=0,lastY=scrollY,lastT=performance.now(),running=false,t0=lastT;
+function prog(){var max=document.documentElement.scrollHeight-innerHeight;return max>0?Math.max(0,Math.min(1,scrollY/max)):0}
+function wave(x,W,t,amp,ph){var k=Math.PI*2/Math.max(520,W*.7);
+ return Math.sin(x*k+t*1.4+ph)*amp+Math.sin(x*k*2.3-t*1.9+ph*1.7)*amp*.45+Math.sin(x*k*.6+t*.8)*amp*.7}
+function frame(now){
+ var W=innerWidth,H=innerHeight,t=(now-t0)/1000,dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+ var vy=(scrollY-lastY)/Math.max(.001,dt);lastY=scrollY;
+ slosh+=(Math.min(1,Math.abs(vy)/2600)-slosh)*Math.min(1,dt*5);
+ target=prog();var e=target<.015?0:Math.pow(target,.8);
+ level+=(e-level)*Math.min(1,dt*4.5);
+ var fill=level*H*.7;
+ if(fill<2){body.style.clipPath='polygon(0 100%,100% 100%,100% 100%,0 100%)';p1.setAttribute('d','');p2.setAttribute('d','');root.style.visibility='hidden'}
+ else{root.style.visibility='visible';
+  var amp=(RM?0:5+slosh*16)*Math.min(1,fill/60),step=Math.max(12,Math.round(W/70)),pts=[],d1='',d2='';
+  for(var x=0;x<=W+step;x+=step){var X=Math.min(x,W),y=H-fill+(RM?0:wave(X,W,t,amp,0)),y2=H-fill+(RM?0:wave(X,W,t*.9,amp,1.6))+7;
+   pts.push(X.toFixed(1)+'px '+y.toFixed(1)+'px');d1+=(x?'L':'M')+X.toFixed(1)+' '+y.toFixed(1);d2+=(x?'L':'M')+X.toFixed(1)+' '+y2.toFixed(1)}
+  body.style.clipPath='polygon('+pts.join(',')+',100% 100%,0 100%)';
+  p1.setAttribute('d',d1);p2.setAttribute('d',d2)}
+ if(running)requestAnimationFrame(frame)}
+function start(){if(running)return;running=true;lastT=performance.now();requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',function(){if(document.hidden)running=false;else start()});
+start();
 })();
 </script>
 </body>
