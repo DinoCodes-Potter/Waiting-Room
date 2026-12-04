@@ -8,8 +8,25 @@ private struct HeightKey: PreferenceKey {
 struct MenuView: View {
     @EnvironmentObject var manager: WatchManager
     @State private var listHeight: CGFloat = 0
+    @State private var showSettings = false
 
     var body: some View {
+        Group {
+            if showSettings {
+                SettingsView(close: { withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) { showSettings = false } })
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            } else {
+                mainBody
+                    .transition(.move(edge: .leading).combined(with: .opacity))
+            }
+        }
+        .padding(14)
+        .frame(width: 360)
+        .fixedSize(horizontal: false, vertical: true)
+        .clipped()
+    }
+
+    private var mainBody: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Waiting Room").font(.headline)
@@ -69,7 +86,7 @@ struct MenuView: View {
                 .onPreferenceChange(HeightKey.self) { listHeight = $0 }
             }
 
-            if !manager.log.isEmpty {
+            if manager.showHistory, !manager.log.isEmpty {
                 Divider()
                 Text("Recent").font(.caption).foregroundStyle(.secondary)
                 ForEach(manager.log.prefix(4)) { entry in
@@ -83,29 +100,17 @@ struct MenuView: View {
             }
 
             Divider()
-            VStack(alignment: .leading, spacing: 6) {
-                CheckRateRow()
-                ShortcutRow()
-                Toggle("Chime when done", isOn: $manager.soundOn)
-                Toggle("Show frames on screen", isOn: $manager.showFrames)
-                if manager.canLaunchAtLogin {
-                    Toggle("Open at login", isOn: Binding(
-                        get: { manager.launchAtLogin },
-                        set: { manager.setLaunchAtLogin($0) }))
-                }
-            }
-            .toggleStyle(.switch)
-            .controlSize(.small)
-            .font(.caption)
-
             HStack {
+                Button {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) { showSettings = true }
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
+                }
+                .buttonStyle(.borderless)
                 Spacer()
                 Button("Quit") { NSApplication.shared.terminate(nil) }
             }
         }
-        .padding(14)
-        .frame(width: 360)
-        .fixedSize(horizontal: false, vertical: true)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: manager.watches.count)
         .animation(.spring(response: 0.4, dampingFraction: 0.85), value: manager.log.count)
     }
@@ -442,5 +447,45 @@ struct ShortcutRow: View {
     private func stop() {
         recording = false
         if let m = monitor { NSEvent.removeMonitor(m); monitor = nil }
+    }
+}
+
+/// Everything that is not about one watch lives here.
+struct SettingsView: View {
+    @EnvironmentObject var manager: WatchManager
+    let close: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Button(action: close) { Label("Back", systemImage: "chevron.left") }
+                    .buttonStyle(.borderless)
+                Spacer()
+                Text("Settings").font(.headline)
+                Spacer()
+                Color.clear.frame(width: 44, height: 1)
+            }
+            Divider()
+            CheckRateRow()
+            ShortcutRow()
+            Divider()
+            VStack(alignment: .leading, spacing: 8) {
+                Toggle("Chime when done", isOn: $manager.soundOn)
+                Toggle("Show frames on screen", isOn: $manager.showFrames)
+                Toggle("Keep watching after an alert", isOn: $manager.keepWatching)
+                Toggle("Show recent alerts in the menu", isOn: $manager.showHistory)
+                if manager.canLaunchAtLogin {
+                    Toggle("Open at login", isOn: Binding(
+                        get: { manager.launchAtLogin },
+                        set: { manager.setLaunchAtLogin($0) }))
+                }
+            }
+            .toggleStyle(.switch)
+            .controlSize(.small)
+            .font(.caption)
+            Text("Keep watching starts a watch again a few seconds after it alerts, so the next change is caught too. Each new watch begins with the settings you used last.")
+                .font(.caption2).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }

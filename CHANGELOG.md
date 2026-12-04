@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+### Added
+- A Settings page in the menu. The check rate, shortcut, chime, frames, open at login and the new options below all live there
+- Keep watching after an alert, on by default: a finished watch starts again a few seconds later so the next change is caught too
+- The list of recent alerts is hidden by default and can be turned on in Settings
+- A new watch starts with the settings you used last
+
+### Fixed
+- Switching Desktops, opening Mission Control and changing displays no longer cause false alerts
+- Checking faster than once a second caused extra false alerts. Changes are now measured against what the region looked like about half a second and a second ago, so a blinking cursor is not read as activity at any check rate
+- A brief flash is no longer treated as the end of a task: activity has to last about a second
+
 ### Website
 - Added jagged rift transitions between page blocks that tear open as you scroll past
 

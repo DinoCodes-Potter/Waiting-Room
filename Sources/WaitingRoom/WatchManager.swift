@@ -34,6 +34,15 @@ final class WatchManager: ObservableObject {
 
     @Published var shortcut: Shortcut
 
+    /// After an alert, start watching again so the next change is caught too.
+    @Published var keepWatching: Bool {
+        didSet { UserDefaults.standard.set(keepWatching, forKey: "keepWatching") }
+    }
+    /// Show the list of recent alerts in the menu.
+    @Published var showHistory: Bool {
+        didSet { UserDefaults.standard.set(showHistory, forKey: "showHistory") }
+    }
+
     @Published var soundOn: Bool {
         didSet { UserDefaults.standard.set(soundOn, forKey: "soundOn") }
     }
@@ -81,6 +90,8 @@ final class WatchManager: ObservableObject {
         checkInterval = rate
         Watch.checkInterval = rate
         shortcut = Shortcut.load()
+        keepWatching = UserDefaults.standard.object(forKey: "keepWatching") as? Bool ?? true
+        showHistory = UserDefaults.standard.object(forKey: "showHistory") as? Bool ?? false
 
         if Bundle.main.bundleIdentifier != nil {
             UNUserNotificationCenter.current().requestAuthorization(options: [.alert]) { _, _ in }
@@ -88,6 +99,12 @@ final class WatchManager: ObservableObject {
         }
 
         let nc = NSWorkspace.shared.notificationCenter
+        nc.addObserver(forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.screenShifted()
+        }
+        NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
+            self?.screenShifted()
+        }
         for name in [NSWorkspace.screensDidSleepNotification, NSWorkspace.sessionDidResignActiveNotification] {
             nc.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.paused = true }
         }
@@ -129,6 +146,28 @@ final class WatchManager: ObservableObject {
         }
         t.tolerance = every * 0.1
         timer = t
+    }
+
+    /// Starts a finished watch again a few seconds after its alert, unless it waits for text.
+    private func rearm(_ w: Watch) {
+        guard keepWatching, w.mode != .text else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self, weak w] in
+            guard let self, let w, w.state == .finished,
+                  self.watches.contains(where: { $0.id == w.id }) else { return }
+            withAnimation { w.reset() }
+            w.holdUntil = Date().addingTimeInterval(1)
+        }
+    }
+
+    /// Desktop switches, Mission Control and display changes move every pixel at once. Forget
+    /// what was seen and wait for things to settle so that is never taken for a change.
+    private func screenShifted() {
+        let until = Date().addingTimeInterval(1.6)
+        for w in watches {
+            w.rebaseline()
+            w.holdUntil = until
+        }
+        contentStale = true
     }
 
     /// Changes the global shortcut. Returns false when macOS won't allow that combination.
@@ -301,7 +340,7 @@ final class WatchManager: ObservableObject {
         }
 
         guard !paused, !userPaused, !busy else { return }
-        let due = watches.filter { $0.state != .finished && now >= $0.nextDue }
+        let due = watches.filter { $0.state != .finished && now >= $0.nextDue && now >= $0.holdUntil }
         guard !due.isEmpty else { return }
         busy = true
 
@@ -340,6 +379,7 @@ final class WatchManager: ObservableObject {
                     if fired {
                         w.finishedAt = Date()
                         await self.complete(w, content: content, lines: lines)
+                        self.rearm(w)
                     }
                 } catch {
                     w.error = w.usesWindow

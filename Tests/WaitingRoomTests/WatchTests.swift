@@ -3,6 +3,10 @@ import XCTest
 @testable import WaitingRoom
 
 final class WatchTests: XCTestCase {
+    /// A fake clock: every frame arrives one second after the last.
+    private var clock = Date(timeIntervalSince1970: 1_000_000)
+    private func at() -> Date { clock += 1; return clock }
+
     private let region = CGRect(x: 0, y: 0, width: 16, height: 16)
 
     private func makeWatch(mode: TriggerMode, window: Bool = false) -> Watch {
@@ -31,46 +35,46 @@ final class WatchTests: XCTestCase {
 
     func testStopsFiresOnceActivityEnds() {
         let w = makeWatch(mode: .stops)
-        for i in 0..<10 { XCTAssertFalse(w.ingest(moving(i))) }
+        for i in 0..<10 { XCTAssertFalse(w.ingest(moving(i), at: at())) }
         XCTAssertEqual(w.state, .active)
         var fired = false
-        for _ in 0..<4 where !fired { fired = w.ingest(frame(0.5)) }
+        for _ in 0..<4 where !fired { fired = w.ingest(frame(0.5), at: at()) }
         XCTAssertTrue(fired)
         XCTAssertEqual(w.state, .finished)
     }
 
     func testStopsDoesNotFireWithoutAnyActivity() {
         let w = makeWatch(mode: .stops)
-        for _ in 0..<12 { XCTAssertFalse(w.ingest(frame(0.5))) }
+        for _ in 0..<12 { XCTAssertFalse(w.ingest(frame(0.5), at: at())) }
         XCTAssertEqual(w.state, .armed)
     }
 
     func testStartsFiresWhenSomethingChanges() {
         let w = makeWatch(mode: .starts)
-        for _ in 0..<6 { XCTAssertFalse(w.ingest(frame(0.5))) }
+        for _ in 0..<6 { XCTAssertFalse(w.ingest(frame(0.5), at: at())) }
         var fired = false
-        for i in 0..<4 where !fired { fired = w.ingest(moving(i)) }
+        for i in 0..<4 where !fired { fired = w.ingest(moving(i), at: at()) }
         XCTAssertTrue(fired)
     }
 
     func testBlankWindowFramesAreIgnored() {
         // A window macOS isn't drawing comes back black. That must not look like a change.
         let w = makeWatch(mode: .starts, window: true)
-        for _ in 0..<6 { XCTAssertFalse(w.ingest(frame(0.5))) }
-        for _ in 0..<3 { XCTAssertFalse(w.ingest(frame(0.0))) }
+        for _ in 0..<6 { XCTAssertFalse(w.ingest(frame(0.5), at: at())) }
+        for _ in 0..<3 { XCTAssertFalse(w.ingest(frame(0.0), at: at())) }
         XCTAssertTrue(w.unreadable)
         XCTAssertEqual(w.state, .armed)
         // Real content coming back clears the flag.
-        XCTAssertFalse(w.ingest(frame(0.5)))
+        XCTAssertFalse(w.ingest(frame(0.5), at: at()))
         XCTAssertFalse(w.unreadable)
     }
 
     func testRebaselineForgetsOldFrames() {
         let w = makeWatch(mode: .starts)
-        for _ in 0..<6 { _ = w.ingest(frame(0.5)) }
+        for _ in 0..<6 { _ = w.ingest(frame(0.5), at: at()) }
         w.rebaseline()
         // The first frames after a rebaseline never count as a change, even if they differ.
-        for i in 0..<3 { XCTAssertFalse(w.ingest(moving(i))) }
+        for i in 0..<3 { XCTAssertFalse(w.ingest(moving(i), at: at())) }
     }
 
     func testTextMatchIsCaseInsensitive() {

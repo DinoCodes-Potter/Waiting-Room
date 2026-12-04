@@ -89,11 +89,12 @@ final class Watch: ObservableObject, Identifiable {
     let target: Target?
 
     @Published var name: String
-    @Published var mode: TriggerMode = .stops
-    @Published var settle: Double = 8
-    @Published var sensitivity: Sensitivity = .medium
-    @Published var followWindow = true
-    @Published var phrase = ""
+    // The last settings used are remembered and start the next watch.
+    @Published var mode: TriggerMode = .stops { didSet { saveDefaults() } }
+    @Published var settle: Double = 8 { didSet { saveDefaults() } }
+    @Published var sensitivity: Sensitivity = .medium { didSet { saveDefaults() } }
+    @Published var followWindow = true { didSet { saveDefaults() } }
+    @Published var phrase = "" { didSet { saveDefaults() } }
     @Published var state: State = .armed
     @Published var changing = false
     @Published var summary = ""
@@ -121,8 +122,12 @@ final class Watch: ObservableObject, Identifiable {
     private(set) var activeSince: Date?
     var finishedAt: Date?
 
-    private var prev1: [UInt32]?
-    private var prev2: [UInt32]?
+    /// Recent frames, oldest first. Changes are measured against frames about half a second and
+    /// a second old rather than the previous check, so the result means the same thing at any
+    /// check rate and a blinking cursor is not read as activity at fast rates.
+    private var hist: [(t: Date, px: [UInt32])] = []
+    /// Checks are skipped until this time, e.g. while macOS switches Desktops.
+    var holdUntil = Date.distantPast
     private var ticks = 0
     private var changedTicks = 0
     private var lastChange = Date()
@@ -141,6 +146,21 @@ final class Watch: ObservableObject, Identifiable {
         self.scale = scale
         self.target = target
         self.windowSize = target?.windowSize ?? .zero
+        let d = UserDefaults.standard
+        if let m = d.string(forKey: "last.mode").flatMap(TriggerMode.init(rawValue:)) { mode = m }
+        if let s = d.object(forKey: "last.settle") as? Double { settle = min(60, max(0, s)) }
+        if let s = d.string(forKey: "last.sensitivity").flatMap(Sensitivity.init(rawValue:)) { sensitivity = s }
+        if let f = d.object(forKey: "last.follow") as? Bool { followWindow = f }
+        if let p = d.string(forKey: "last.phrase") { phrase = p }
+    }
+
+    private func saveDefaults() {
+        let d = UserDefaults.standard
+        d.set(mode.rawValue, forKey: "last.mode")
+        d.set(settle, forKey: "last.settle")
+        d.set(sensitivity.rawValue, forKey: "last.sensitivity")
+        d.set(followWindow, forKey: "last.follow")
+        d.set(phrase, forKey: "last.phrase")
     }
 
     var usesWindow: Bool { followWindow && target != nil }
@@ -207,8 +227,7 @@ final class Watch: ObservableObject, Identifiable {
     /// change. The "still for N seconds" clock restarts, so a job that finished while you
     /// were away is reported shortly after you return.
     func rebaseline() {
-        prev1 = nil
-        prev2 = nil
+        hist.removeAll()
         ticks = 0
         lastWasContent = false
         blankStreak = 0
@@ -227,8 +246,7 @@ final class Watch: ObservableObject, Identifiable {
         finishedAt = nil
         armedAt = Date()
         activeSince = nil
-        prev1 = nil
-        prev2 = nil
+        hist.removeAll()
         ticks = 0
         changedTicks = 0
     }
@@ -250,7 +268,8 @@ final class Watch: ObservableObject, Identifiable {
         return true
     }
 
-    func ingest(_ image: CGImage) -> Bool {
+    /// `stamp` is when the frame was captured. Tests pass their own clock.
+    func ingest(_ image: CGImage, at stamp: Date = Date()) -> Bool {
         guard let cur = Watch.pixels(image) else { return false }
 
         // A window macOS isn't drawing comes back as a black picture. Treating that as a
@@ -266,24 +285,31 @@ final class Watch: ObservableObject, Identifiable {
         if unreadable { unreadable = false }
 
         ticks += 1
-        let stamp = Date()
         if stamp.timeIntervalSince(lastPreview) >= 0.8 {
             lastPreview = stamp
             preview = NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
         }
 
-        let older = prev2
-        let last = prev1
-        prev2 = last
-        prev1 = cur
-
-        guard let a = last, a.count == cur.count else {
-            prev2 = nil
-            ticks = 1
-            record(0)
-            return false
+        if let newest = hist.last, newest.px.count != cur.count { hist.removeAll() }
+        var ia: Int?
+        var ib: Int?
+        var ageA: TimeInterval = 0
+        for i in stride(from: hist.count - 1, through: 0, by: -1) {
+            let age = stamp.timeIntervalSince(hist[i].t)
+            if ia == nil {
+                if age >= 0.45 { ia = i; ageA = age }
+            } else if age >= ageA + 0.45 {
+                ib = i
+                break
+            }
         }
-        guard ticks > 3, let b = older, b.count == cur.count else {
+        let refA = ia.map { hist[$0].px }
+        let refB = ib.map { hist[$0].px }
+        hist.append((stamp, cur))
+        if let ib, ib > 0 { hist.removeFirst(ib) }
+        if hist.count > 40 { hist.removeFirst(hist.count - 40) }
+
+        guard let a = refA, let b = refB else {
             record(0)
             return false
         }
@@ -298,19 +324,28 @@ final class Watch: ObservableObject, Identifiable {
                     for i in 0..<c.count {
                         let x = c[i]
                         if x == p1[i] { continue }
-                        if Watch.diff(x, p1[i]) > delta && Watch.diff(x, p2[i]) > delta {
-                            n += 1
-                            if n >= cap { break }
-                        }
+                        if Watch.diff(x, p1[i]) > delta && Watch.diff(x, p2[i]) > delta { n += 1 }
                     }
                 }
             }
         }
 
+        // Nearly every pixel changing at once on a screen-region watch is Mission Control, a
+        // Desktop swipe or a display change, not the thing being waited for.
+        if !usesWindow, n * 10 > cur.count * 9 {
+            hist.removeAll()
+            lastChange = stamp
+            changing = false
+            quiet = 0
+            holdUntil = stamp.addingTimeInterval(1.5)
+            record(0)
+            return false
+        }
+
         let isChanging = n >= needed
         if changing != isChanging { changing = isChanging }
         record(min(1, Double(n) / Double(cap)))
-        let now = Date()
+        let now = stamp
 
         if mode == .stops, state == .active, !isChanging {
             quiet = min(1, now.timeIntervalSince(lastChange) / max(1, settle))
@@ -325,6 +360,7 @@ final class Watch: ObservableObject, Identifiable {
                 changedTicks += 1
                 if state == .armed { state = .active; activeSince = now }
             } else if state == .active, changedTicks >= 3,
+                      lastChange.timeIntervalSince(activeSince ?? now) >= 1.0,
                       now.timeIntervalSince(lastChange) >= settle {
                 state = .finished
                 return true
