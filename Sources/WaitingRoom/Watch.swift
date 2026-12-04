@@ -330,18 +330,6 @@ final class Watch: ObservableObject, Identifiable {
             }
         }
 
-        // Nearly every pixel changing at once on a screen-region watch is Mission Control, a
-        // Desktop swipe or a display change, not the thing being waited for.
-        if !usesWindow, n * 10 > cur.count * 9 {
-            hist.removeAll()
-            lastChange = stamp
-            changing = false
-            quiet = 0
-            holdUntil = stamp.addingTimeInterval(1.5)
-            record(0)
-            return false
-        }
-
         let isChanging = n >= needed
         if changing != isChanging { changing = isChanging }
         record(min(1, Double(n) / Double(cap)))

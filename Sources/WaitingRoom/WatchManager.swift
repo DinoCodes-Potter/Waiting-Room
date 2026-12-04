@@ -339,6 +339,13 @@ final class WatchManager: ObservableObject {
             refreshLiveRects()
         }
 
+        // Mission Control, Exposé and Launchpad are run by the Dock, which becomes the frontmost
+        // app while they are open. They move every pixel, so ignore the screen until they close.
+        if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.dock" {
+            screenShifted()
+            return
+        }
+
         guard !paused, !userPaused, !busy else { return }
         let due = watches.filter { $0.state != .finished && now >= $0.nextDue && now >= $0.holdUntil }
         guard !due.isEmpty else { return }
