@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+## [0.2.6] - 2026-12
+
 ### Added
 - A Settings page in the menu. The check rate, shortcut, chime, frames, open at login and the new options below all live there
 - Keep watching after an alert, on by default: a finished watch starts again a few seconds later so the next change is caught too
