@@ -1140,7 +1140,7 @@ function draw(R,p){
   el.style.fill=d.col==='ink'?'var(--ink)':d.col;el.style.opacity=ok?Math.min(1,(1-p)*2.6)*(p<.05?p/.05:1)*.85:0})
 }
 function frame(now){var live=false;
- list.forEach(function(R){if(R.state!==1)return;var t=Math.min(1,(now-R.t0)/DUR);
+ list.forEach(function(R){if(R.state!==1)return;var t=Math.max(0,Math.min(1,(now-R.t0)/DUR));
   if(t>=1){open(R);return}live=true;draw(R,ease(t))});
  if(live)requestAnimationFrame(frame)}
 function check(){var vh=innerHeight,go=false;
