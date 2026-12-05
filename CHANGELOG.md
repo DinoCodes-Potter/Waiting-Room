@@ -4,9 +4,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
-### Website
-- A liquid rises from the bottom of the window as you scroll. Everything under its surface flips, and the surface sloshes with scroll speed, with bubbles drifting up
-
 ## [0.2.6] - 2026-12
 
 ### Added
