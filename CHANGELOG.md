@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## Unreleased
 
+## [0.2.7] - 2026-12
+
 ### Fixed
 - Short, separate blips of activity (a cursor, a tooltip) no longer add up over time to a "finished" alert. A watch drops back to waiting if the activity never lasted a second
 - Checking for Screen Recording access after it was allowed is a little gentler on the system
