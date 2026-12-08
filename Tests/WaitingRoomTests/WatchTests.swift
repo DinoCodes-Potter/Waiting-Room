@@ -43,6 +43,17 @@ final class WatchTests: XCTestCase {
         XCTAssertEqual(w.state, .finished)
     }
 
+    func testSeparateBlipsNeverAddUpToAFinishedTask() {
+        let w = makeWatch(mode: .stops)
+        for _ in 0..<4 {
+            for _ in 0..<8 { XCTAssertFalse(w.ingest(frame(0.5), at: at())) }
+            XCTAssertFalse(w.ingest(moving(0), at: at()))
+            XCTAssertFalse(w.ingest(frame(0.5), at: at()))
+        }
+        for _ in 0..<8 { XCTAssertFalse(w.ingest(frame(0.5), at: at())) }
+        XCTAssertNotEqual(w.state, .finished)
+    }
+
     func testStopsDoesNotFireWithoutAnyActivity() {
         let w = makeWatch(mode: .stops)
         for _ in 0..<12 { XCTAssertFalse(w.ingest(frame(0.5), at: at())) }

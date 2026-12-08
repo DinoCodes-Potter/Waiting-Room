@@ -236,7 +236,7 @@ final class WatchManager: ObservableObject {
         let ok = CGPreflightScreenCaptureAccess() || probedAccess
         if ok != permissionOK { permissionOK = ok }
         guard !ok, !probing, UserDefaults.standard.bool(forKey: "askedForAccess"),
-              Date().timeIntervalSince(lastProbe) > 2 else { return }
+              Date().timeIntervalSince(lastProbe) > 4 else { return }
         probing = true
         lastProbe = Date()
         Task { @MainActor [weak self] in

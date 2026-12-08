@@ -343,15 +343,25 @@ final class Watch: ObservableObject, Identifiable {
 
         switch mode {
         case .stops:
+            // Activity that stopped before it ever lasted a second was a blip (a cursor, a
+            // tooltip). Forget it, so separate blips never add up to a finished task.
+            let idle = now.timeIntervalSince(lastChange)
+            let sustained = changedTicks >= 3 && lastChange.timeIntervalSince(activeSince ?? now) >= 1.0
             if isChanging {
+                if state == .active, !sustained, idle > max(settle, 1.5) {
+                    changedTicks = 0
+                    activeSince = now
+                }
                 lastChange = now
                 changedTicks += 1
                 if state == .armed { state = .active; activeSince = now }
-            } else if state == .active, changedTicks >= 3,
-                      lastChange.timeIntervalSince(activeSince ?? now) >= 1.0,
-                      now.timeIntervalSince(lastChange) >= settle {
+            } else if state == .active, sustained, idle >= settle {
                 state = .finished
                 return true
+            } else if state == .active, !sustained, idle >= max(settle, 1.5) {
+                state = .armed
+                changedTicks = 0
+                activeSince = nil
             }
         case .starts:
             if isChanging {
