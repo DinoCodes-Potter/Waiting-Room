@@ -40,7 +40,7 @@ Drag a box around anything slow, such as a build log, a progress bar, a file tra
   - *Text*: alert when a phrase you typed, such as `BUILD SUCCEEDED`, appears in the region (read on-device).
 - **Presets.** One tap sets sensible values for a *Build*, a *Download* or an *AI agent* (agents pause to think, so they wait longer).
 - **See what it sees.** Corner brackets mark every watched region on screen. They pulse while it changes and turn green when done. Each watch card shows a live line of recent activity and a ring that fills as the region stays quiet.
-- **Pixel-level detection.** Each region is captured every second (every two seconds while a *Stops* watch is waiting for activity to begin), which is enough to catch slowly advancing progress bars.
+- **Pixel-level detection.** Each region is captured once a second by default. You can set the rate anywhere from 0.1s to 10s in Settings; faster checks catch changes sooner but use more battery and processing power. Changes are measured against what the region looked like about half a second and a second earlier, so a blinking cursor is not read as activity.
 - **Fewer false alarms.** A pixel only counts as changed if it differs from both of the previous two frames, so blinking terminal cursors are ignored.
 - **Adjustable sensitivity.** Choose High, Medium or Low.
 - **Reads the screen when it fires.** On-device text recognition (Apple Vision) reads the region and flags whether it looks like a success or an error.
@@ -73,7 +73,7 @@ You only need to do this once.
 
 ### Grant Screen Recording access
 
-To compare pixels, Waiting Room needs the **Screen Recording** permission. Click **Grant Screen Recording access…** in the menu, allow it in System Settings, then quit and reopen the app.
+To compare pixels, Waiting Room needs the **Screen Recording** permission. On first launch a welcome window explains where the app lives and has a button for it. You can also click **Grant Screen Recording access…** in the menu and allow it in System Settings. The menu updates by itself, so there is no need to restart the app.
 
 ### Verify your download
 

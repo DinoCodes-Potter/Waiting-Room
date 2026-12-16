@@ -393,7 +393,7 @@ details.v code{display:block;margin-top:8px;font:12px/1.5 var(--mono);word-break
         <a class="btn btn--fill" data-dl href="download/WaitingRoom.dmg">Download for macOS</a>
         <a class="btn" href="https://github.com/DinoCodes-Potter/Waiting-Room">View on GitHub</a>
       </div>
-      <p class="fine">Free and open source. Version <span data-ver>0.2.3</span> for Apple silicon, macOS 14 or later.</p>
+      <p class="fine">Free and open source. Version <span data-ver>0.2.7</span> for Apple silicon, macOS 14 or later.</p>
     </div>
 
     <div>
@@ -574,13 +574,13 @@ details.v code{display:block;margin-top:8px;font:12px/1.5 var(--mono);word-break
           <button role="tab" aria-selected="true" data-p="dmg">Download</button><button role="tab" aria-selected="false" data-p="brew">Homebrew</button><button role="tab" aria-selected="false" data-p="src">From source</button>
         </div>
         <div class="pane" id="p-dmg">
-          <div class="dlrow"><a class="btn btn--fill" data-dl href="download/WaitingRoom.dmg">Download for macOS</a><span class="fine" style="margin:0">Version <span data-ver>0.2.3</span>, <span data-size>0.9 MB</span></span></div>
+          <div class="dlrow"><a class="btn btn--fill" data-dl href="download/WaitingRoom.dmg">Download for macOS</a><span class="fine" style="margin:0">Version <span data-ver>0.2.7</span>, <span data-size>0.9 MB</span></span></div>
           <div class="steps">
             <p><b>Open the disk image</b> and drag Waiting Room into Applications. The hourglass appears in your menu bar.</p>
             <p><b>macOS will warn you the first time.</b> The app is not notarized yet. Try to open it, dismiss the warning, then choose Open Anyway in System Settings under Privacy and Security.</p>
-            <p><b>Allow Screen Recording</b> when asked, then quit and reopen the app. That is how it compares pixels.</p>
+            <p><b>Allow Screen Recording</b> when the welcome window asks. That is how it compares pixels, and there is no need to restart the app.</p>
           </div>
-          <details class="v"><summary>Check the download</summary>SHA-256 of WaitingRoom-<span data-ver>0.2.3</span>.dmg<code id="sha">Loading…</code></details>
+          <details class="v"><summary>Check the download</summary>SHA-256 of WaitingRoom-<span data-ver>0.2.7</span>.dmg<code id="sha">Loading…</code></details>
         </div>
         <div class="pane" id="p-brew" hidden>
           <div class="code" data-copy>brew tap DinoCodes-Potter/waiting-room https://github.com/DinoCodes-Potter/Waiting-Room
@@ -613,10 +613,10 @@ swift build -c release
       <div class="q"><button type="button" aria-expanded="false">Does my screen content leave my Mac?<i></i></button><div><p>No, screenshots are analysed on your Mac and discarded, text recognition runs on the device with Apple's Vision framework, and the app makes no network calls.</p></div></div>
       <div class="q"><button type="button" aria-expanded="false">Does it work if another window covers the box, or I switch Desktops?<i></i></button><div><p>Yes, it watches the window under your selection, so windows in front do not matter. If you switch Desktops or minimize the window, it keeps reading it straight from macOS. A window you close cannot be read, and some apps stop redrawing when they are off screen, so the picture can go stale.</p></div></div>
       <div class="q"><button type="button" aria-expanded="false">Why does macOS warn me the first time I open it?<i></i></button><div><p>The app is not notarized yet, so macOS blocks the first launch. Allow it once under System Settings, Privacy and Security, Open Anyway.</p></div></div>
-      <div class="q"><button type="button" aria-expanded="false">Why does it need Screen Recording permission?<i></i></button><div><p>To compare the pixels in the box you select. Choose Grant Screen Recording access in the menu, allow it in System Settings, then quit and reopen the app.</p></div></div>
+      <div class="q"><button type="button" aria-expanded="false">Why does it need Screen Recording permission?<i></i></button><div><p>To compare the pixels in the box you select. Choose Grant Screen Recording access in the menu, allow it in System Settings. The menu updates by itself, with no restart.</p></div></div>
       <div class="q"><button type="button" aria-expanded="false">Which Macs are supported?<i></i></button><div><p>Macs with Apple silicon running macOS 14 (Sonoma) or later, which the ScreenCaptureKit screenshot API needs. The prebuilt app is for Apple silicon only, and the source is open if you want to try another build.</p></div></div>
       <div class="q"><button type="button" aria-expanded="false">Can I watch more than one thing?<i></i></button><div><p>Yes. Every watch runs on its own with its own name, mode and sensitivity, and you can pick a region on any connected display.</p></div></div>
-      <div class="q"><button type="button" aria-expanded="false">How often does it look at the screen?<i></i></button><div><p>Once a second, or every two seconds while a Stops watch is waiting for activity to begin. It slows down in Low Power Mode and pauses while the screen sleeps or the session is locked.</p></div></div>
+      <div class="q"><button type="button" aria-expanded="false">How often does it look at the screen?<i></i></button><div><p>Once a second by default. You can choose anything from 0.1 seconds to 10 seconds in Settings; faster uses more battery and processing power. It slows down in Low Power Mode and pauses while the screen sleeps or the session is locked.</p></div></div>
       <div class="q"><button type="button" aria-expanded="false">What does an alert look like?<i></i></button><div><p>An animated banner on the watched display, a macOS notification and a chime you can turn off. It also reads the text in the box and says whether it looks like a success or an error.</p></div></div>
       <div class="q"><button type="button" aria-expanded="false">Is it free, and how do I remove it?<i></i></button><div><p>It is free and open source under the MIT licence. To remove it, quit Waiting Room from the menu bar and drag it from Applications to the Trash.</p></div></div>
     </div>
