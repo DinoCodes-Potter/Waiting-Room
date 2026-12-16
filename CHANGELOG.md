@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Docs
 - README and website now describe the welcome window, the adjustable check rate and that no restart is needed after allowing Screen Recording
+- Demo GIF re-recorded from the current website demo
 
 ## [0.2.7] - 2026-12
 
