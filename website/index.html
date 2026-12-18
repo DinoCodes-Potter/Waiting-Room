@@ -658,6 +658,9 @@ swift build -c release
 var a=window.anime,animate=a.animate,createTimeline=a.createTimeline,stagger=a.stagger,createDraggable=a.createDraggable,createSpring=a.createSpring,svg=a.svg,utils=a.utils;
 function $(s,r){return (r||document).querySelector(s)}function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function follow(set){var s={x:0,y:0,z:1,tx:0,ty:0,tz:1,on:0,t:0};function step(n){var dt=Math.min(48,n-s.t||16);s.t=n;var k=1-Math.exp(-dt/75);s.x+=(s.tx-s.x)*k;s.y+=(s.ty-s.y)*k;s.z+=(s.tz-s.z)*k;
+ if(Math.abs(s.tx-s.x)+Math.abs(s.ty-s.y)+Math.abs(s.tz-s.z)>.003){set(s.x,s.y,s.z);requestAnimationFrame(step)}else{s.x=s.tx;s.y=s.ty;s.z=s.tz;set(s.x,s.y,s.z);s.on=0}}
+ s.go=function(){if(!s.on){s.on=1;s.t=performance.now();requestAnimationFrame(step)}};return s}
 function A(t,p){if(RM){p=Object.assign({},p,{duration:1,delay:0,loop:false,alternate:false})}return animate(t,p)}
 function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
@@ -731,11 +734,11 @@ $$('h2').forEach(function(h2){var t=h2.textContent.trim();h2.setAttribute('aria-
 /* buttons: magnetic pull, press, little hourglass on downloads */
 (function(){
 $$('[data-dl]').forEach(function(b){if(b.classList.contains('btn--sm')&&b.closest('.top'))return;var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','bi');s.setAttribute('viewBox','0 0 24 24');s.innerHTML='<path d="M7 3h10M7 21h10M8 3c0 6 4 6 4 9s-4 3-4 9M16 3c0 6-4 6-4 9s4 3 4 9"/>';b.insertBefore(s,b.firstChild);var n=0;b.addEventListener('pointerenter',function(){n++;A(s,{rotate:n*180,duration:700,ease:'inOutBack'})})});
-$$('.btn,.ibtn').forEach(function(b){
- b.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var r=b.getBoundingClientRect();A(b,{x:(e.clientX-r.left-r.width/2)*.16,y:(e.clientY-r.top-r.height/2)*.28,duration:250,ease:'outQuad'})});
- b.addEventListener('pointerleave',function(){A(b,{x:0,y:0,scale:1,duration:700,ease:spring(200,9)})});
- b.addEventListener('pointerdown',function(){A(b,{scale:.94,duration:120,ease:'outQuad'})});
- b.addEventListener('pointerup',function(){A(b,{scale:1,duration:500,ease:spring(220,10)})})})
+$$('.btn,.ibtn').forEach(function(b){if(RM)return;var f=follow(function(x,y,z){utils.set(b,{x:x,y:y,scale:z})});
+ b.addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var r=b.getBoundingClientRect();f.tx=(e.clientX-r.left-r.width/2)*.16;f.ty=(e.clientY-r.top-r.height/2)*.28;f.go()});
+ b.addEventListener('pointerleave',function(){f.tx=0;f.ty=0;f.tz=1;f.go()});
+ b.addEventListener('pointerdown',function(){f.tz=.95;f.go()});
+ b.addEventListener('pointerup',function(){f.tz=1;f.go()})})
 })();
 
 /* ticker */
@@ -767,7 +770,7 @@ function loc(cx,cy){var m=mac.getBoundingClientRect();return {x:cx-m.left,y:cy-m
 function center(el){var r=el.getBoundingClientRect();return loc(r.left+r.width/2,r.top+r.height/2)}
 /* ambient motion */
 if(!RM){animate(tip,{y:[0,4],duration:700,alternate:true,loop:true,ease:'inOutSine'});animate(hring,{scale:[1,1.9],opacity:[.9,0],duration:1400,loop:true,ease:'outQuad'});
- mac.addEventListener('pointermove',function(e){var r=mac.getBoundingClientRect();A('#wall',{x:-((e.clientX-r.left)/r.width-.5)*30,y:-((e.clientY-r.top)/r.height-.5)*30,duration:700,ease:'outQuad'})});
+ var wf=follow(function(x,y){utils.set('#wall',{x:x,y:y})});mac.addEventListener('pointermove',function(e){var r=mac.getBoundingClientRect();wf.tx=-((e.clientX-r.left)/r.width-.5)*30;wf.ty=-((e.clientY-r.top)/r.height-.5)*30;wf.go()});mac.addEventListener('pointerleave',function(){wf.tx=0;wf.ty=0;wf.go()});
  var dk=$('#dock'),db=$$('b',dk);
  dk.addEventListener('pointermove',function(e){db.forEach(function(b){var r=b.getBoundingClientRect(),d=Math.abs(e.clientX-(r.left+r.width/2));utils.set(b,{scale:1+Math.max(0,1-d/90)*.75})})});
  dk.addEventListener('pointerleave',function(){animate(db,{scale:1,duration:350,ease:'outQuad'})})}

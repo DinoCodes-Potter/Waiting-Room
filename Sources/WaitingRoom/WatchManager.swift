@@ -207,7 +207,7 @@ final class WatchManager: ObservableObject {
             let watch = Watch(name: "Watch \(self.counter)", screenRect: clipped, screenFrame: screen.frame,
                               displayID: displayID, scale: screen.backingScaleFactor,
                               target: self.detectWindow(for: clipped))
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
+            withAnimation(.smooth(duration: 0.45)) {
                 self.watches.append(watch)
             }
             self.contentStale = true
@@ -215,7 +215,7 @@ final class WatchManager: ObservableObject {
     }
 
     func remove(_ watch: Watch) {
-        withAnimation(.easeOut(duration: 0.25)) {
+        withAnimation(.smooth(duration: 0.3)) {
             watches.removeAll { $0.id == watch.id }
         }
     }

@@ -13,7 +13,7 @@ struct MenuView: View {
     var body: some View {
         Group {
             if showSettings {
-                SettingsView(close: { withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) { showSettings = false } })
+                SettingsView(close: { withAnimation(.smooth(duration: 0.35)) { showSettings = false } })
                     .transition(.move(edge: .trailing).combined(with: .opacity))
             } else {
                 mainBody
@@ -36,7 +36,7 @@ struct MenuView: View {
                     .contentTransition(.numericText())
                 if !manager.watches.isEmpty {
                     Button {
-                        withAnimation(.spring(response: 0.3)) { manager.userPaused.toggle() }
+                        withAnimation(.snappy(duration: 0.3)) { manager.userPaused.toggle() }
                     } label: {
                         Image(systemName: manager.userPaused ? "play.fill" : "pause.fill")
                             .contentTransition(.symbolEffect(.replace))
@@ -102,7 +102,7 @@ struct MenuView: View {
             Divider()
             HStack {
                 Button {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.9)) { showSettings = true }
+                    withAnimation(.smooth(duration: 0.35)) { showSettings = true }
                 } label: {
                     Label("Settings", systemImage: "gearshape")
                 }
@@ -111,8 +111,8 @@ struct MenuView: View {
                 Button("Quit") { NSApplication.shared.terminate(nil) }
             }
         }
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: manager.watches.count)
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: manager.log.count)
+        .animation(.smooth(duration: 0.4), value: manager.watches.count)
+        .animation(.smooth(duration: 0.4), value: manager.log.count)
     }
 
     private var headerStatus: String {
@@ -159,7 +159,7 @@ struct PulseDot: View {
     private func restart() {
         expand = false
         guard active else { return }
-        withAnimation(.easeOut(duration: 1.0).repeatForever(autoreverses: false)) { expand = true }
+        withAnimation(.timingCurve(0.2, 0.6, 0.3, 1, duration: 1.2).repeatForever(autoreverses: false)) { expand = true }
     }
 }
 
@@ -331,7 +331,7 @@ struct WatchCard: View {
                 HStack(spacing: 6) {
                     ForEach(Preset.allCases) { preset in
                         Button {
-                            withAnimation(.spring(response: 0.3)) { watch.apply(preset) }
+                            withAnimation(.snappy(duration: 0.3)) { watch.apply(preset) }
                         } label: {
                             Label(preset.rawValue, systemImage: preset.symbol).font(.caption2)
                         }
@@ -357,10 +357,10 @@ struct WatchCard: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(watch.state == .finished ? Color.green.opacity(0.8) : .clear, lineWidth: 2)
         )
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: watch.state)
-        .animation(.spring(response: 0.4, dampingFraction: 0.85), value: watch.mode)
-        .animation(.easeInOut(duration: 0.2), value: watch.followWindow)
-        .animation(.easeInOut(duration: 0.2), value: watch.hidden)
+        .animation(.smooth(duration: 0.4), value: watch.state)
+        .animation(.smooth(duration: 0.4), value: watch.mode)
+        .animation(.smooth(duration: 0.25), value: watch.followWindow)
+        .animation(.smooth(duration: 0.25), value: watch.hidden)
     }
 }
 

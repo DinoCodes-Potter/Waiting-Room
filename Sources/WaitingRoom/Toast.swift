@@ -66,7 +66,12 @@ final class Toast {
 
     func show(kind: ToastKind, title: String, message: String, screenFrame: CGRect) {
         hideWork?.cancel()
-        panel?.orderOut(nil)
+        if let old = panel {
+            NSAnimationContext.runAnimationGroup({ ctx in
+                ctx.duration = 0.2
+                old.animator().alphaValue = 0
+            }, completionHandler: { old.orderOut(nil) })
+        }
 
         let screen = NSScreen.screens.first { $0.frame == screenFrame } ?? NSScreen.main ?? NSScreen.screens[0]
         let host = NSHostingView(rootView: ToastView(kind: kind, title: title, message: message, seconds: seconds))
@@ -85,13 +90,13 @@ final class Toast {
 
         let rest = NSRect(x: screen.frame.midX - size.width / 2, y: screen.visibleFrame.minY + 16,
                           width: size.width, height: size.height)
-        p.setFrame(rest.offsetBy(dx: 0, dy: -40), display: false)
+        p.setFrame(rest.offsetBy(dx: 0, dy: -28), display: false)
         p.alphaValue = 0
         p.orderFrontRegardless()
-        // Rises into place with a slight overshoot.
+        // Rises into place, easing out smoothly.
         NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.5
-            ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.2, 1.0, 0.3, 1.15)
+            ctx.duration = 0.55
+            ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.16, 1, 0.3, 1)
             p.animator().setFrame(rest, display: true)
             p.animator().alphaValue = 1
         }
@@ -100,7 +105,8 @@ final class Toast {
         let work = DispatchWorkItem { [weak self, weak p] in
             guard let p else { return }
             NSAnimationContext.runAnimationGroup({ ctx in
-                ctx.duration = 0.4
+                ctx.duration = 0.45
+                ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.5, 0, 0.75, 0)
                 p.animator().setFrame(p.frame.offsetBy(dx: 0, dy: -24), display: true)
                 p.animator().alphaValue = 0
             }, completionHandler: {

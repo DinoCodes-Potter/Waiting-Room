@@ -2,7 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## [0.2.8] - 2026-12-18
+
+### Changed
+- Smoother motion throughout: cards, the settings page and the check ring use gentler, non-bouncy curves
+- The finished toast eases in without overshoot and fades out; a new toast fades the old one instead of cutting it
+- Region brackets fade in and out and pulse with an eased curve
+
+### Website
+- Button hover and the demo parallax now follow the pointer with frame-by-frame smoothing instead of restarting an animation on every mouse move
 
 ### Docs
 - README and website now describe the welcome window, the adjustable check rate and that no restart is needed after allowing Screen Recording

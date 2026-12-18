@@ -37,7 +37,8 @@ final class BracketView: NSView {
                 let a = CABasicAnimation(keyPath: "opacity")
                 a.fromValue = 1.0
                 a.toValue = 0.3
-                a.duration = 0.55
+                a.duration = 0.6
+                a.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
                 a.autoreverses = true
                 a.repeatCount = .infinity
                 layer.add(a, forKey: "pulse")
@@ -60,8 +61,12 @@ final class FrameOverlays {
     func sync(_ watches: [Watch], enabled: Bool) {
         let alive = Set(watches.map { $0.id })
         for (id, item) in Array(items) where !alive.contains(id) {
-            item.panel.orderOut(nil)
+            let panel = item.panel
             items[id] = nil
+            NSAnimationContext.runAnimationGroup({ ctx in
+                ctx.duration = 0.25
+                panel.animator().alphaValue = 0
+            }, completionHandler: { panel.orderOut(nil) })
         }
         guard enabled else { hideAll(); return }
 
@@ -86,7 +91,14 @@ final class FrameOverlays {
 
             if let item = items[w.id] {
                 if item.panel.frame != frame { item.panel.setFrame(frame, display: true) }
-                if !item.panel.isVisible { item.panel.orderFrontRegardless() }
+                if !item.panel.isVisible {
+                    item.panel.alphaValue = 0
+                    item.panel.orderFrontRegardless()
+                    NSAnimationContext.runAnimationGroup { ctx in
+                        ctx.duration = 0.25
+                        item.panel.animator().alphaValue = 1
+                    }
+                }
                 item.view.color = color
                 item.view.pulse(w.changing)
             } else {
@@ -107,8 +119,8 @@ final class FrameOverlays {
                 panel.orderFrontRegardless()
                 // The brackets snap in from slightly outside, like a camera finding focus.
                 NSAnimationContext.runAnimationGroup { ctx in
-                    ctx.duration = 0.4
-                    ctx.timingFunction = CAMediaTimingFunction(name: .easeOut)
+                    ctx.duration = 0.5
+                    ctx.timingFunction = CAMediaTimingFunction(controlPoints: 0.16, 1, 0.3, 1)
                     panel.animator().setFrame(frame, display: true)
                     panel.animator().alphaValue = 1
                 }
